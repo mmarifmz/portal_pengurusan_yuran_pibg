@@ -25,7 +25,7 @@ it('super admin can generate whatsapp web onboarding invite link without queuein
         'role' => 'teacher',
         'name' => 'Cikgu Nadia',
         'email' => 'nadia@example.test',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
     ]);
@@ -43,7 +43,7 @@ it('super admin can generate whatsapp web onboarding invite link without queuein
 
     $invite = $response->json('invites.0');
 
-    expect((string) $invite['wa_link'])->toStartWith('https://wa.me/60139906160?text=');
+    expect((string) $invite['wa_link'])->toStartWith('https://wa.me/60130000000?text=');
     expect(rawurldecode((string) parse_url((string) $invite['wa_link'], PHP_URL_QUERY)))->toContain('Assalamualaikum / Salam Sejahtera');
     expect(WhatsAppMessageQueue::query()->count())->toBe(0);
 
@@ -64,7 +64,7 @@ it('generated onboarding message stays visible after full page reload', function
         'role' => 'teacher',
         'name' => 'Cikgu Nadia',
         'email' => 'nadia@example.test',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
     ]);
@@ -82,7 +82,7 @@ it('generated onboarding message stays visible after full page reload', function
 
     $page->assertOk();
     $page->assertSee('CIKGU NADIA', false);
-    $page->assertSee('Portal Sumbangan PIBG SK Sri Petaling', false);
+    $page->assertSee('Portal Sumbangan PIBG Sekolah', false);
     $page->assertSee('Kata Laluan Sementara', false);
     $page->assertSee('change-this-password', false);
 });
@@ -97,7 +97,7 @@ it('onboarding page shows selectable teachers for invite generation', function (
         'role' => 'teacher',
         'name' => 'Cikgu Nadia',
         'email' => 'nadia@example.test',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
     ]);
@@ -132,14 +132,14 @@ it('latest generated temporary password persists after visiting another page and
         'role' => 'teacher',
         'name' => 'Cikgu Nadia',
         'email' => 'nadia@example.test',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
     ]);
 
     $this->actingAs($admin)->post(route('super-teacher.teachers.onboarding-invites.generate'), [
         'teacher_ids' => [$teacher->id],
-        'temporary_password' => 'SSPthechampion',
+        'temporary_password' => 'SCHthechampion',
         'dashboard_url' => route('teacher.dashboard', absolute: true),
         'reset_passwords' => false,
     ])->assertRedirect(route('super-teacher.teachers.index'));
@@ -149,7 +149,7 @@ it('latest generated temporary password persists after visiting another page and
     $page = $this->actingAs($admin)->get(route('super-teacher.teachers.index'));
 
     $page->assertOk();
-    $page->assertSee('SSPthechampion', false);
+    $page->assertSee('SCHthechampion', false);
     $page->assertDontSee('change-this-password', false);
 });
 
@@ -161,7 +161,7 @@ it('super teacher cannot access onboarding invite controls', function () {
 
     $teacher = User::factory()->create([
         'role' => 'teacher',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
     ]);
@@ -188,7 +188,7 @@ it('mark sent updates manual onboarding invite tracking', function () {
 
     $teacher = User::factory()->create([
         'role' => 'teacher',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
         'onboarding_invite_status' => 'generated',
@@ -224,7 +224,7 @@ it('mark sent keeps onboarding message visible after refresh', function () {
         'role' => 'teacher',
         'name' => 'Cikgu Nadia',
         'email' => 'nadia@example.test',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
         'onboarding_invite_status' => 'generated',
@@ -249,7 +249,7 @@ it('mark sent keeps onboarding message visible after refresh', function () {
 
     $page->assertOk();
     $page->assertSee('Sent Manually', false);
-    $page->assertSee('Portal Sumbangan PIBG SK Sri Petaling', false);
+    $page->assertSee('Portal Sumbangan PIBG Sekolah', false);
     $page->assertSee('Kata Laluan Sementara', false);
     $page->assertSee('change-this-password', false);
 });
@@ -266,7 +266,7 @@ it('onboarding action buttons do not submit the form', function () {
         'role' => 'teacher',
         'name' => 'Cikgu Nadia',
         'email' => 'nadia@example.test',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
     ]);

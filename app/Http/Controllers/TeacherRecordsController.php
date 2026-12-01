@@ -36,7 +36,7 @@ class TeacherRecordsController extends Controller
 
     public function index(Request $request): View
     {
-        $billingYear = now()->year;
+        $billingYear = \App\Models\SiteSetting::billingYear();
         $recordFilter = (string) $request->string('record_filter')->toString();
         $selectedClass = trim((string) $request->string('class_name')->toString());
         $selectedSocialTag = trim((string) $request->string('social_tag')->toString());
@@ -728,7 +728,7 @@ class TeacherRecordsController extends Controller
             ->get()
             ->pluck('payer_name')
             ->map(fn ($name): string => trim((string) $name))
-            ->first(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+ssp-/i', $name) !== 1);
+            ->first(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $name) !== 1);
 
         $anyPayerName = FamilyPaymentTransaction::query()
             ->whereIn('family_billing_id', $familyBillings->pluck('id'))
@@ -737,12 +737,12 @@ class TeacherRecordsController extends Controller
             ->get()
             ->pluck('payer_name')
             ->map(fn ($name): string => trim((string) $name))
-            ->first(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+ssp-/i', $name) !== 1);
+            ->first(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $name) !== 1);
 
         $linkedParentName = $linkedParents
             ->pluck('name')
             ->map(fn ($name): string => trim((string) $name))
-            ->first(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+ssp-/i', $name) !== 1);
+            ->first(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $name) !== 1);
 
         $familyResolvedParentName = (string) ($successfulPayerName ?: $anyPayerName ?: $linkedParentName ?: '');
 
@@ -751,7 +751,7 @@ class TeacherRecordsController extends Controller
                 $studentParentName = trim((string) ($student->parent_name ?? ''));
                 $resolvedParentName = $studentParentName;
 
-                if ($resolvedParentName === '' || preg_match('/^parent\s+ssp-/i', $resolvedParentName) === 1) {
+                if ($resolvedParentName === '' || preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $resolvedParentName) === 1) {
                     $resolvedParentName = $familyResolvedParentName;
                 }
 
@@ -1557,6 +1557,6 @@ class TeacherRecordsController extends Controller
             return true;
         }
 
-        return preg_match('/^parent\s+ssp-/i', $value) === 1;
+        return preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $value) === 1;
     }
 }

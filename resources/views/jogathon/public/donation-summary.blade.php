@@ -2,8 +2,8 @@
     use App\Models\JogathonContribution;
     use App\Support\JogathonAmount;
 
-    $title = 'Ringkasan Sumbangan Jogathon | SK Sri Petaling';
-    $metaDescription = 'Ringkasan transaksi sumbangan Jogathon Digital SK Sri Petaling.';
+    $title = 'Ringkasan Sumbangan Jogathon | '.\App\Models\SiteSetting::schoolName().'';
+    $metaDescription = 'Ringkasan transaksi sumbangan Jogathon Digital '.\App\Models\SiteSetting::schoolName().'.';
     $participant = $contribution->participant;
     $isSuccessful = $contribution->status === JogathonContribution::STATUS_SUCCESSFUL;
     $participantUrl = $participant
@@ -22,9 +22,9 @@
             <div class="mt-6 rounded-2xl {{ $isSuccessful ? 'bg-emerald-50 text-emerald-950' : 'bg-amber-50 text-amber-950' }} p-5">
                 <p class="text-sm font-semibold">
                     @if ($isSuccessful)
-                        Terima kasih. ToyyibPay telah mengesahkan sumbangan ini dan jarak maya peserta telah dikemas kini.
+                        Terima kasih. Payment Gateway telah mengesahkan sumbangan ini dan jarak maya peserta telah dikemas kini.
                     @else
-                        Jika pembayaran telah dibuat, sistem akan mengemas kini status selepas pengesahan callback ToyyibPay diterima.
+                        Jika pembayaran telah dibuat, sistem akan mengemas kini status selepas pengesahan callback Payment Gateway diterima.
                     @endif
                 </p>
             </div>
@@ -51,7 +51,7 @@
             <div class="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
                 <p><span class="font-bold text-slate-800">Rujukan:</span> {{ $contribution->external_order_id }}</p>
                 @if (filled($contribution->provider_reference))
-                    <p class="mt-1"><span class="font-bold text-slate-800">Rujukan ToyyibPay:</span> {{ $contribution->provider_reference }}</p>
+                    <p class="mt-1"><span class="font-bold text-slate-800">Rujukan Payment Gateway:</span> {{ $contribution->provider_reference }}</p>
                 @endif
             </div>
 

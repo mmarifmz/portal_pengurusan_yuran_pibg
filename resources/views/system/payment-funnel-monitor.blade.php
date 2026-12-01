@@ -179,7 +179,7 @@
                                             </button>
                                         </form>
                                         @if (!empty($row['can_deactivate_bill']) && $row['can_deactivate_bill'] && auth()->user()?->isSystemAdmin())
-                                            <form method="POST" action="{{ route('system.payment-funnel-monitor.deactivate-bill') }}" class="inline-flex items-center" onsubmit="return confirm('Deactivate this bill in ToyyibPay? This action cannot be undone.');">
+                                            <form method="POST" action="{{ route('system.payment-funnel-monitor.deactivate-bill') }}" class="inline-flex items-center" onsubmit="return confirm('Deactivate this bill in Payment Gateway? This action cannot be undone.');">
                                                 @csrf
                                                 <input type="hidden" name="transaction_id" value="{{ $row['latest_transaction_id'] }}">
                                                 <input type="hidden" name="q" value="{{ $search }}">

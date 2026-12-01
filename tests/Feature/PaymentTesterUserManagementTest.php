@@ -128,7 +128,7 @@ it('shows payment success whatsapp simulator in test zone', function () {
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-TST1',
+        'family_code' => 'SCH-TST1',
         'billing_year' => now()->year,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -159,7 +159,7 @@ it('allows system admin to send payment success whatsapp simulator message', fun
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-TST2',
+        'family_code' => 'SCH-TST2',
         'billing_year' => now()->year,
         'fee_amount' => 120,
         'paid_amount' => 120,

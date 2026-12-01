@@ -1,8 +1,8 @@
 @php
     use App\Support\JogathonAmount;
 
-    $title = 'Sumbang untuk '.$participant->public_display_name.' | Jogathon SKSP 2026';
-    $metaDescription = 'Halaman sumbangan khas untuk '.$participant->public_display_name.' dalam Larian Sihat Jogathon SK Sri Petaling 2026.';
+    $title = 'Sumbang untuk '.$participant->public_display_name.' | '.$campaign->name;
+    $metaDescription = 'Halaman sumbangan untuk '.$participant->public_display_name.' dalam '.$campaign->name.'.';
     $participantUrl = $participant->publicShortUrl() ?: route('jogathon.public.participants.show', [$campaign, $participant->publicUrlIdentifier()]);
 @endphp
 
@@ -44,7 +44,7 @@
         <div class="rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm sm:p-7">
             <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Borang sumbangan</p>
             <h2 class="mt-1 text-2xl font-black text-emerald-950">Sumbang untuk peserta ini</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">Maklumat telefon dan e-mel digunakan untuk ToyyibPay sahaja dan tidak dipaparkan pada halaman awam.</p>
+            <p class="mt-2 text-sm leading-6 text-slate-600">Maklumat telefon dan e-mel digunakan untuk Payment Gateway sahaja dan tidak dipaparkan pada halaman awam.</p>
 
             <form id="jogathon-donation-selector" method="POST" action="{{ route('jogathon.public.participants.donations.store', [$campaign, $participant->publicUrlIdentifier()]) }}" class="mt-6">
                 @csrf
@@ -121,15 +121,15 @@
                     </div>
                 </div>
 
-                <button type="submit" class="mt-4 w-full rounded-xl bg-emerald-800 px-5 py-3.5 text-sm font-extrabold text-white hover:bg-emerald-900">Teruskan ke ToyyibPay</button>
-                <p class="mt-3 text-xs leading-5 text-slate-500">Transaksi Jogathon menggunakan kategori dan secret ToyyibPay berasingan daripada Sumbangan PIBG keluarga.</p>
+                <button type="submit" class="mt-4 w-full rounded-xl bg-emerald-800 px-5 py-3.5 text-sm font-extrabold text-white hover:bg-emerald-900">Teruskan ke Payment Gateway</button>
+                <p class="mt-3 text-xs leading-5 text-slate-500">Transaksi Jogathon menggunakan kategori dan secret Payment Gateway berasingan daripada Sumbangan PIBG keluarga.</p>
             </form>
         </div>
 
         <aside class="space-y-4">
             <div class="rounded-2xl bg-emerald-950 p-5 text-white">
                 <p class="text-xs font-bold uppercase tracking-[.16em] text-lime-200">Impak sumbangan</p>
-                <p class="mt-2 text-sm leading-6 text-emerald-50">Setiap RM1 menambah 10 meter perjalanan maya peserta. Sumbangan sah akan muncul dalam progress selepas pengesahan ToyyibPay.</p>
+                <p class="mt-2 text-sm leading-6 text-emerald-50">Setiap RM1 menambah 10 meter perjalanan maya peserta. Sumbangan sah akan muncul dalam progress selepas pengesahan Payment Gateway.</p>
             </div>
             <div class="rounded-2xl bg-white p-5 ring-1 ring-emerald-950/10">
                 <h2 class="font-black text-emerald-950">Bucket tersedia</h2>

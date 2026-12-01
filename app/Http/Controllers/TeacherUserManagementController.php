@@ -274,9 +274,9 @@ class TeacherUserManagementController extends Controller
     {
         $rows = [
             ['Name', 'Phone', 'Email', 'Group', 'Class'],
-            ['SSP 4 Angsana - Cikgu Farahani', '+60139906160', 'cikgu.farahani@sripetaling.edu.my', 'TAHAP 2', '4 ANGSANA'],
-            ['SSP 4 Alamanda - Cikgu Zairi', '+601128509436', 'cikgu.zairi@sripetaling.edu.my', 'TAHAP 2', '4 ALAMANDA'],
-            ['SSP 4 Akasia - Puan Tan', '+60129772410', 'puan.tan@sripetaling.edu.my', 'TAHAP 2', '4 AKASIA'],
+            ['Cikgu Contoh A', '01110000001', 'teacher.a@example.test', 'TAHAP 2', '4 ANGSANA'],
+            ['Cikgu Contoh B', '01110000002', 'teacher.b@example.test', 'TAHAP 2', '4 ALAMANDA'],
+            ['Cikgu Contoh C', '01110000003', 'teacher.c@example.test', 'TAHAP 2', '4 AKASIA'],
         ];
 
         return response()->streamDownload(function () use ($rows): void {

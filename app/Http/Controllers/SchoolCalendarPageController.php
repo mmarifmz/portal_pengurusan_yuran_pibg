@@ -16,7 +16,7 @@ class SchoolCalendarPageController extends Controller
 {
     public function index(Request $request): View
     {
-        $currentYear = (int) now()->year;
+        $currentYear = (int) \App\Models\SiteSetting::billingYear();
 
         $yearOptions = collect()
             ->merge(FamilyBilling::query()->distinct()->pluck('billing_year'))

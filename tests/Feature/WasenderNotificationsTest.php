@@ -28,7 +28,7 @@ it('creates parent tac via api notification endpoint', function () {
 
 it('renders public web receipt by receipt uuid', function () {
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F888',
+        'family_code' => 'SCH-F888',
         'billing_year' => 2026,
         'fee_amount' => 120,
         'paid_amount' => 120,
@@ -36,8 +36,8 @@ it('renders public web receipt by receipt uuid', function () {
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP2001',
-        'family_code' => 'SSP-F888',
+        'student_no' => 'SCH2001',
+        'family_code' => 'SCH-F888',
         'full_name' => 'Alya Zahra',
         'class_name' => '6 Bestari',
         'parent_name' => 'Pn. Huda',
@@ -60,7 +60,7 @@ it('renders public web receipt by receipt uuid', function () {
     $response
         ->assertOk()
         ->assertSee('Resit Bayaran')
-        ->assertSee('SSP-F888')
+        ->assertSee('SCH-F888')
         ->assertSee('PBG-TEST-001');
 });
 
@@ -68,7 +68,7 @@ it('sends payment receipt notification through api endpoint', function () {
     config()->set('services.whatsapp.enabled', true);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F777',
+        'family_code' => 'SCH-F777',
         'billing_year' => 2026,
         'fee_amount' => 80,
         'paid_amount' => 80,

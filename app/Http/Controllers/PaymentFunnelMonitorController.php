@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Models\FamilyBilling;
 use App\Models\FamilyPaymentTransaction;
 use App\Models\Student;
@@ -29,7 +30,7 @@ class PaymentFunnelMonitorController extends Controller
 
     public function index(Request $request): View
     {
-        $currentYear = (int) now()->year;
+        $currentYear = (int) \App\Models\SiteSetting::billingYear();
         $billingYear = (int) $request->integer('billing_year', $currentYear);
         if ($billingYear < 2000 || $billingYear > 2100) {
             $billingYear = $currentYear;
@@ -109,18 +110,18 @@ class PaymentFunnelMonitorController extends Controller
                     $parentPhone = trim((string) $transaction->payer_phone);
                 }
 
-                if (($parentName === '' || preg_match('/^parent\s+ssp-/i', $parentName) === 1) && $successfulTransaction) {
+                if (($parentName === '' || preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $parentName) === 1) && $successfulTransaction) {
                     $successfulPayerName = trim((string) $successfulTransaction->payer_name);
-                    if ($successfulPayerName !== '' && preg_match('/^parent\s+ssp-/i', $successfulPayerName) !== 1) {
+                    if ($successfulPayerName !== '' && preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $successfulPayerName) !== 1) {
                         $parentName = $successfulPayerName;
                     }
                 }
 
-                if ($parentName === '' || preg_match('/^parent\s+ssp-/i', $parentName) === 1) {
+                if ($parentName === '' || preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $parentName) === 1) {
                     $parentName = (string) ($students
                         ->pluck('parent_name')
                         ->map(fn ($name): string => trim((string) $name))
-                        ->filter(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+ssp-/i', $name) !== 1)
+                        ->filter(fn (string $name): bool => $name !== '' && preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $name) !== 1)
                         ->first() ?? '');
                 }
 
@@ -248,7 +249,7 @@ class PaymentFunnelMonitorController extends Controller
 
         $redirectQuery = [
             'q' => (string) ($validated['q'] ?? ''),
-            'billing_year' => (int) ($validated['billing_year'] ?? now()->year),
+            'billing_year' => (int) ($validated['billing_year'] ?? \App\Models\SiteSetting::billingYear()),
             'gateway_status' => (string) ($validated['gateway_status'] ?? 'all'),
             'sort_by' => (string) ($validated['sort_by'] ?? 'timestamp'),
             'sort_dir' => (string) ($validated['sort_dir'] ?? 'desc'),
@@ -322,7 +323,7 @@ class PaymentFunnelMonitorController extends Controller
 
         $redirectQuery = [
             'q' => (string) ($validated['q'] ?? ''),
-            'billing_year' => (int) ($validated['billing_year'] ?? now()->year),
+            'billing_year' => (int) ($validated['billing_year'] ?? \App\Models\SiteSetting::billingYear()),
             'gateway_status' => (string) ($validated['gateway_status'] ?? 'all'),
             'sort_by' => (string) ($validated['sort_by'] ?? 'timestamp'),
             'sort_dir' => (string) ($validated['sort_dir'] ?? 'desc'),

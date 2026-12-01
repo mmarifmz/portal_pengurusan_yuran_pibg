@@ -36,8 +36,8 @@ class TeacherReconciliationController extends Controller
             'current_year' => ['required', 'integer', 'min:2020', 'max:2100'],
         ]);
 
-        $schoolCode = strtoupper(trim((string) ($validated['school_code'] ?? 'SSP')));
-        $schoolCode = preg_replace('/[^A-Z0-9]/', '', $schoolCode) ?: 'SSP';
+        $schoolCode = strtoupper(trim((string) ($validated['school_code'] ?? (string) config('pibg.school_code', 'SCH'))));
+        $schoolCode = preg_replace('/[^A-Z0-9]/', '', $schoolCode) ?: (string) config('pibg.school_code', 'SCH');
         $currentYear = (int) $validated['current_year'];
 
         $pastRows = $this->parseStudentCsv(
@@ -81,7 +81,7 @@ class TeacherReconciliationController extends Controller
 
         $currentRows = collect((array) ($payload['current_rows'] ?? []));
         $leaverRows = collect((array) (data_get($payload, 'preview.leaver_rows') ?? []));
-        $currentYear = (int) ($payload['current_year'] ?? now()->year);
+        $currentYear = (int) ($payload['current_year'] ?? \App\Models\SiteSetting::billingYear());
 
         $created = 0;
         $updated = 0;
@@ -102,7 +102,7 @@ class TeacherReconciliationController extends Controller
                     'class_name' => (string) ($row['class_name'] ?? ''),
                     'status' => 'active',
                     'billing_year' => $currentYear,
-                    'annual_fee' => 100.00,
+                    'annual_fee' => \App\Models\SiteSetting::annualRate(),
                 ];
 
                 if ($student) {
@@ -115,7 +115,7 @@ class TeacherReconciliationController extends Controller
 
                 if ($data['student_no'] === '') {
                     $data['student_no'] = $this->generateStudentNo(
-                        (string) data_get($row, 'school_code', 'SSP'),
+                        (string) data_get($row, 'school_code', (string) config('pibg.school_code', 'SCH')),
                         $data['class_name']
                     );
                 }
@@ -123,7 +123,7 @@ class TeacherReconciliationController extends Controller
                 Student::create([
                     'student_no' => $data['student_no'],
                     'family_code' => $data['family_code'],
-                    'ssp_student_id' => $data['student_no'],
+                    'school_student_id' => $data['student_no'],
                     'full_name' => $data['full_name'],
                     'class_name' => $data['class_name'],
                     'is_duplicate' => false,
@@ -134,7 +134,7 @@ class TeacherReconciliationController extends Controller
                     'paid_amount' => 0,
                     'status' => 'active',
                     'billing_year' => $currentYear,
-                    'annual_fee' => 100.00,
+                    'annual_fee' => \App\Models\SiteSetting::annualRate(),
                     'import_raw_line' => null,
                 ]);
                 $created++;
@@ -496,14 +496,14 @@ class TeacherReconciliationController extends Controller
             ->keyBy(fn (Student $student) => strtoupper((string) $student->student_no));
 
         $existingByNameFamily = $existingStudents
-            ->keyBy(fn (Student $student) => $this->normalizeFamilyCode((string) $student->family_code, 'SSP').'|'.$this->normalizeName((string) $student->full_name));
+            ->keyBy(fn (Student $student) => $this->normalizeFamilyCode((string) $student->family_code, (string) config('pibg.school_code', 'SCH')).'|'.$this->normalizeName((string) $student->full_name));
 
         $toCreate = 0;
         $toUpdate = 0;
 
         foreach ($currentRows as $row) {
             $studentNo = strtoupper((string) ($row['student_no'] ?? ''));
-            $familyNameKey = $this->normalizeFamilyCode((string) ($row['family_code'] ?? ''), 'SSP').'|'.$this->normalizeName((string) ($row['full_name'] ?? ''));
+            $familyNameKey = $this->normalizeFamilyCode((string) ($row['family_code'] ?? ''), (string) config('pibg.school_code', 'SCH')).'|'.$this->normalizeName((string) ($row['full_name'] ?? ''));
 
             if (($studentNo !== '' && $existingByStudentNo->has($studentNo)) || $existingByNameFamily->has($familyNameKey)) {
                 $toUpdate++;

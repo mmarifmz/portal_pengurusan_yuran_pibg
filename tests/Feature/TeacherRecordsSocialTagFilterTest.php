@@ -14,7 +14,7 @@ it('filters full student directory by selected social tag', function () {
 
     Student::query()->create([
         'student_no' => 'RSF-001',
-        'family_code' => 'SSP-RSF1',
+        'family_code' => 'SCH-RSF1',
         'full_name' => 'Aina B40',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -25,7 +25,7 @@ it('filters full student directory by selected social tag', function () {
 
     Student::query()->create([
         'student_no' => 'RSF-002',
-        'family_code' => 'SSP-RSF2',
+        'family_code' => 'SCH-RSF2',
         'full_name' => 'Hakim Bukan B40',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -53,7 +53,7 @@ it('filters paid families with incomplete parent profile', function () {
     $billingYear = (int) now()->year;
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-INCOMPLETE1',
+        'family_code' => 'SCH-INCOMPLETE1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -61,7 +61,7 @@ it('filters paid families with incomplete parent profile', function () {
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-COMPLETE1',
+        'family_code' => 'SCH-COMPLETE1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -70,16 +70,16 @@ it('filters paid families with incomplete parent profile', function () {
 
     Student::query()->create([
         'student_no' => 'RPF-001',
-        'family_code' => 'SSP-INCOMPLETE1',
+        'family_code' => 'SCH-INCOMPLETE1',
         'full_name' => 'Parent Default Student',
         'class_name' => '2 Angsana',
         'billing_year' => $billingYear,
-        'parent_name' => 'PARENT SSP-0282',
+        'parent_name' => 'PARENT SCH-0282',
     ]);
 
     Student::query()->create([
         'student_no' => 'RPF-002',
-        'family_code' => 'SSP-COMPLETE1',
+        'family_code' => 'SCH-COMPLETE1',
         'full_name' => 'Parent Complete Student',
         'class_name' => '2 Angsana',
         'billing_year' => $billingYear,

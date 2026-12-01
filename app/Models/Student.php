@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 #[Fillable([
     'student_no',
     'family_code',
-    'ssp_student_id',
+    'school_student_id',
     'full_name',
     'class_name',
     'is_duplicate',

@@ -128,10 +128,10 @@ test('public participant html exposes approved fields but no private student or 
 
 test('physical card number opens participant page and records qr scan analytics', function () {
     $participant = publicJogathonParticipant([
-        'physical_card_number' => 'ssp-0001',
+        'physical_card_number' => 'sch-0001',
     ]);
 
-    $response = $this->get(route('jogathon.public.card.show', 'ssp-0001').'?src=qr');
+    $response = $this->get(route('jogathon.public.card.show', 'sch-0001').'?src=qr');
 
     $response->assertOk()
         ->assertSee('Pelari Harapan')
@@ -150,17 +150,17 @@ test('physical card number opens participant page and records qr scan analytics'
 
 test('participant campaign url accepts card number and records social or copied link analytics', function () {
     $participant = publicJogathonParticipant([
-        'physical_card_number' => 'ssp-0002',
+        'physical_card_number' => 'sch-0002',
     ]);
 
     $this->get(route('jogathon.public.participants.show', [
         $participant->campaign,
-        'ssp-0002',
+        'sch-0002',
     ]).'?src=whatsapp')->assertOk();
 
     $this->get(route('jogathon.public.participants.show', [
         $participant->campaign,
-        'ssp-0002',
+        'sch-0002',
     ]).'?src=copy')->assertOk();
 
     expect(JogathonParticipantVisit::query()->where('source', 'social')->where('channel', 'whatsapp')->count())->toBe(1)
@@ -320,7 +320,7 @@ test('campaign landing shows rm150k bucket plan leaderboard motivation prize and
         ->assertSee('Kelas 3 AKASIA')
         ->assertSee('Kelas 4 BESTARI')
         ->assertSee('Nama penuh murid tidak dipaparkan')
-        ->assertSee('Contoh: ssp-0001')
+        ->assertSee('Contoh: sch-0001')
         ->assertSee('name="physical_card_number"', false)
         ->assertDontSee('w-[200%]', false)
         ->assertDontSee('overflow-x-auto')
@@ -347,20 +347,16 @@ test('Jogathon campaign remains available beneath the jogathon prefix', function
     $this->get(route('jogathon.public.campaigns.show', $participant->campaign))
         ->assertOk()
         ->assertSee('Kad kutipan digital')
-        ->assertSee('Larian Sihat Jogathon 2026')
-        ->assertSee('Bersama Melangkah, Bersama Membina')
+        ->assertSee($participant->campaign->name)
         ->assertSee('Sasaran sekolah: RM150,000.00')
-        ->assertSee('24 Okt 2026')
-        ->assertSee('Kutipan: 5 Ogos - 24 Oktober 2026')
-        ->assertSee('Minima: RM50 seorang')
-        ->assertSee('Contoh: ssp-0001')
+        ->assertSee('Contoh: sch-0001')
         ->assertDontSee('Cari nama murid');
 });
 
 test('home page remains the PIBG payment portal', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Portal Sumbangan PIBG SK Sri Petaling')
+        ->assertSee('Portal Sumbangan PIBG Sekolah')
         ->assertSeeText('Semakan & Bayaran')
         ->assertSee('Semak Nama Murid')
         ->assertDontSee('Kad kutipan digital');
@@ -414,7 +410,7 @@ test('individual participant page uses full student name in support section with
         ->assertSee('Pelari Harapan')
         ->assertSee('Kelas 3 AKASIA')
         ->assertSee('Sumbang untuk peserta ini')
-        ->assertSee('Teruskan ke ToyyibPay')
+        ->assertSee('Teruskan ke Payment Gateway')
         ->assertSee('value="30.00"', false)
         ->assertSee('Menaik taraf Makmal ICT')
         ->assertDontSee('Nama Murid Peribadi')
@@ -426,22 +422,22 @@ test('individual participant page uses full student name in support section with
 
 test('campaign search opens participant by physical card number only', function () {
     $participant = publicJogathonParticipant([
-        'physical_card_number' => 'ssp-0789',
+        'physical_card_number' => 'sch-0789',
     ], campaignOverrides: [
         'show_class_publicly' => true,
     ]);
     JogathonCause::factory()->create(['campaign_id' => $participant->campaign_id]);
 
     $this->post(route('jogathon.public.participants.search', $participant->campaign), [
-        'physical_card_number' => 'SSP 0789',
+        'physical_card_number' => 'SCH 0789',
     ])->assertRedirect(route('jogathon.public.participants.donations.create', [
         $participant->campaign,
-        'ssp-0789',
+        'sch-0789',
     ]));
 
     $this->followingRedirects()
         ->post(route('jogathon.public.participants.search', $participant->campaign), [
-            'physical_card_number' => 'ssp-0789',
+            'physical_card_number' => 'sch-0789',
         ])
         ->assertOk()
         ->assertSee('Halaman sumbangan peserta')

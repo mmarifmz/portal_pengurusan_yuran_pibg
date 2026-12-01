@@ -13,7 +13,7 @@ it('allows system admin to send manual invite from stuck tac row and stores 24-h
     ]);
 
     $family = FamilyBilling::query()->create([
-        'family_code' => 'SSP-INVT',
+        'family_code' => 'SCH-INVT',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -57,7 +57,7 @@ it('blocks teacher from sending manual invite from stuck tac row', function () {
     ]);
 
     $family = FamilyBilling::query()->create([
-        'family_code' => 'SSP-INVT-BLOCK',
+        'family_code' => 'SCH-INVT-BLOCK',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -80,7 +80,7 @@ it('blocks teacher from sending manual invite from stuck tac row', function () {
 
 it('logs parent in via invite link and redirects to checkout', function () {
     $family = FamilyBilling::query()->create([
-        'family_code' => 'SSP-LINK',
+        'family_code' => 'SCH-LINK',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,

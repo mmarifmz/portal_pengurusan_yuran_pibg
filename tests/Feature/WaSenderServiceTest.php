@@ -21,7 +21,7 @@ it('wasender service sends text using configured api', function () {
         ], 200),
     ]);
 
-    $response = app(WaSenderService::class)->sendText('0139906160', 'Hello teacher');
+    $response = app(WaSenderService::class)->sendText('0130000000', 'Hello teacher');
 
     expect($response['status'])->toBe('queued');
     expect($response['message_id'])->toBe('MSG-001');
@@ -52,7 +52,7 @@ it('queued whatsapp job marks message as sent', function () {
         'class_name' => '1 Angsana',
         'teacher_user_id' => $teacher->id,
         'recipient_name' => 'Teacher Angsana',
-        'recipient_phone' => '+60139906160',
+        'recipient_phone' => '+60130000000',
         'message_type' => WhatsAppMessageQueue::MESSAGE_TYPE_CLASS_PAYMENT_REPORT,
         'message_part' => 'summary',
         'message_body' => 'Test message',
@@ -91,7 +91,7 @@ it('queued whatsapp job marks message as failed when wasender errors', function 
         'class_name' => '1 Angsana',
         'teacher_user_id' => $teacher->id,
         'recipient_name' => 'Teacher Angsana',
-        'recipient_phone' => '+60139906160',
+        'recipient_phone' => '+60130000000',
         'message_type' => WhatsAppMessageQueue::MESSAGE_TYPE_CLASS_PAYMENT_REPORT,
         'message_part' => 'summary',
         'message_body' => 'Test message',
@@ -136,7 +136,7 @@ it('queued whatsapp job defers rate-limited messages back to pending', function 
         'class_name' => '1 Angsana',
         'teacher_user_id' => $teacher->id,
         'recipient_name' => 'Teacher Angsana',
-        'recipient_phone' => '+60139906160',
+        'recipient_phone' => '+60130000000',
         'message_type' => WhatsAppMessageQueue::MESSAGE_TYPE_CLASS_PAYMENT_REPORT,
         'message_part' => 'summary',
         'message_body' => 'Test message',
@@ -176,7 +176,7 @@ it('queued whatsapp job yields when global send lock is already held', function 
         'class_name' => '1 Angsana',
         'teacher_user_id' => $teacher->id,
         'recipient_name' => 'Teacher Angsana',
-        'recipient_phone' => '+60139906160',
+        'recipient_phone' => '+60130000000',
         'message_type' => WhatsAppMessageQueue::MESSAGE_TYPE_CLASS_PAYMENT_REPORT,
         'message_part' => 'summary',
         'message_body' => 'Test message',

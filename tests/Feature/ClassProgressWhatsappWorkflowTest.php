@@ -223,7 +223,7 @@ it('teacher can load own class details with previous year payer marker', functio
     [$teacher] = seedClassProgressWhatsappDataset();
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-CW2',
+        'family_code' => 'SCH-CW2',
         'billing_year' => now()->year - 1,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -231,7 +231,7 @@ it('teacher can load own class details with previous year payer marker', functio
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-CW2',
+        'family_code' => 'SCH-CW2',
         'billing_year' => now()->year - 2,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -251,12 +251,12 @@ it('teacher can load own class details with previous year payer marker', functio
 
     expect($paidEntries->count())->toBe(1);
     expect($unpaidEntries->count())->toBe(1);
-    expect((bool) $unpaidEntries->firstWhere('family_code', 'SSP-CW2')['previous_year_paid'])->toBeTrue();
-    expect((bool) $unpaidEntries->firstWhere('family_code', 'SSP-CW2')['has_previous_year_payment'])->toBeTrue();
-    expect($unpaidEntries->firstWhere('family_code', 'SSP-CW2')['previous_paid_year'])->toBe(now()->year - 1);
-    expect($unpaidEntries->firstWhere('family_code', 'SSP-CW2')['previous_paid_year_short'])->toBe(substr((string) (now()->year - 1), -2));
-    expect($unpaidEntries->firstWhere('family_code', 'SSP-CW2')['previous_year_badge'])->toBe(substr((string) (now()->year - 1), -2));
-    expect($unpaidEntries->firstWhere('family_code', 'SSP-CW2')['previous_year_tooltip'])->toBe('Bayar tahun '.(now()->year - 1));
+    expect((bool) $unpaidEntries->firstWhere('family_code', 'SCH-CW2')['previous_year_paid'])->toBeTrue();
+    expect((bool) $unpaidEntries->firstWhere('family_code', 'SCH-CW2')['has_previous_year_payment'])->toBeTrue();
+    expect($unpaidEntries->firstWhere('family_code', 'SCH-CW2')['previous_paid_year'])->toBe(now()->year - 1);
+    expect($unpaidEntries->firstWhere('family_code', 'SCH-CW2')['previous_paid_year_short'])->toBe(substr((string) (now()->year - 1), -2));
+    expect($unpaidEntries->firstWhere('family_code', 'SCH-CW2')['previous_year_badge'])->toBe(substr((string) (now()->year - 1), -2));
+    expect($unpaidEntries->firstWhere('family_code', 'SCH-CW2')['previous_year_tooltip'])->toBe('Bayar tahun '.(now()->year - 1));
 });
 
 it('teacher can view other class details without admin whatsapp access', function () {
@@ -341,8 +341,8 @@ it('class progress keeps sibling families visible in every related class', funct
     [$teacher, , $admin] = seedClassProgressWhatsappDataset();
 
     Student::query()->create([
-        'student_no' => 'STU-SSP-CW1-ALAMANDA',
-        'family_code' => 'SSP-CW1',
+        'student_no' => 'STU-SCH-CW1-ALAMANDA',
+        'family_code' => 'SCH-CW1',
         'full_name' => 'Aina Sofea Sibling',
         'class_name' => '1 Alamanda',
         'parent_name' => 'Parent Aina Sofea',
@@ -365,8 +365,8 @@ it('class progress keeps sibling families visible in every related class', funct
         ->assertOk()
         ->json();
 
-    expect(collect($angsanaDetails['paid_entries'])->pluck('family_code')->all())->toContain('SSP-CW1');
-    expect(collect($alamandaDetails['paid_entries'])->pluck('family_code')->all())->toContain('SSP-CW1');
+    expect(collect($angsanaDetails['paid_entries'])->pluck('family_code')->all())->toContain('SCH-CW1');
+    expect(collect($alamandaDetails['paid_entries'])->pluck('family_code')->all())->toContain('SCH-CW1');
     expect($alamandaDetails['summary']['total_families'])->toBe(2);
 
     $preview = $this->actingAs($admin)
@@ -381,7 +381,7 @@ it('unpaid family inherits most recent previous paid year from family or legacy 
     [$teacher] = seedClassProgressWhatsappDataset();
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-CW2',
+        'family_code' => 'SCH-CW2',
         'billing_year' => now()->year - 2,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -389,8 +389,8 @@ it('unpaid family inherits most recent previous paid year from family or legacy 
     ]);
 
     LegacyStudentPayment::query()->create([
-        'student_no' => 'LEGACY-SSP-CW2',
-        'family_code' => 'SSP-CW2',
+        'student_no' => 'LEGACY-SCH-CW2',
+        'family_code' => 'SCH-CW2',
         'student_name' => 'Badrul Hakim',
         'class_name' => '1 Angsana',
         'source_year' => now()->year - 1,
@@ -404,7 +404,7 @@ it('unpaid family inherits most recent previous paid year from family or legacy 
         ->assertOk()
         ->json();
 
-    $entry = collect($details['unpaid_entries'])->firstWhere('family_code', 'SSP-CW2');
+    $entry = collect($details['unpaid_entries'])->firstWhere('family_code', 'SCH-CW2');
 
     expect($entry['previous_paid_year'])->toBe(now()->year - 1);
     expect($entry['previous_paid_year_short'])->toBe(substr((string) (now()->year - 1), -2));
@@ -432,7 +432,7 @@ function seedClassProgressWhatsappDataset(
 
     $admin = User::factory()->create([
         'role' => 'system_admin',
-        'email' => 'admin.classprogress@example.test',
+        'email' => 'admin.claschrogress@example.test',
         'email_verified_at' => now(),
     ]);
 
@@ -467,10 +467,10 @@ function seedClassProgressWhatsappDataset(
         ]);
     }
 
-    seedFamilyBillingAndStudent('SSP-CW1', '1 Angsana', 'Aina Sofea', $year, 100, 100, 'paid');
-    seedFamilyBillingAndStudent('SSP-CW2', '1 Angsana', 'Badrul Hakim', $year, 100, 0, 'pending');
-    seedFamilyBillingAndStudent('SSP-CW3', '1 Alamanda', 'Citra Husna', $year, 100, 100, 'paid');
-    seedFamilyBillingAndStudent('SSP-CW4', '1 Azalea', 'Dania Imani', $year, 100, 0, 'pending');
+    seedFamilyBillingAndStudent('SCH-CW1', '1 Angsana', 'Aina Sofea', $year, 100, 100, 'paid');
+    seedFamilyBillingAndStudent('SCH-CW2', '1 Angsana', 'Badrul Hakim', $year, 100, 0, 'pending');
+    seedFamilyBillingAndStudent('SCH-CW3', '1 Alamanda', 'Citra Husna', $year, 100, 100, 'paid');
+    seedFamilyBillingAndStudent('SCH-CW4', '1 Azalea', 'Dania Imani', $year, 100, 0, 'pending');
 
     return [$actor, $teacherAngsana, $admin];
 }

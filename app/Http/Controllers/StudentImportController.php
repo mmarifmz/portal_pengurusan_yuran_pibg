@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Models\FamilyBilling;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +13,6 @@ use Illuminate\View\View;
 
 class StudentImportController extends Controller
 {
-    private const SCHOOL_CODE = 'SSP';
 
     public function create(): View
     {
@@ -87,7 +87,7 @@ class StudentImportController extends Controller
                 continue;
             }
 
-            $studentNo = $this->generateStudentNo(self::SCHOOL_CODE, $className);
+            $studentNo = $this->generateStudentNo((string) config('pibg.school_code', 'SCH'), $className);
 
             Student::create([
                 'student_no' => $studentNo,
@@ -101,9 +101,9 @@ class StudentImportController extends Controller
                 'parent_name' => null,
                 'parent_phone' => null,
                 'parent_email' => null,
-                'billing_year' => (int) date('Y'),
-                'annual_fee' => 100.00,
-                'ssp_student_id' => $studentNo,
+                'billing_year' => SiteSetting::billingYear(),
+                'annual_fee' => SiteSetting::annualRate(),
+                'school_student_id' => $studentNo,
                 'import_raw_line' => $trimmed,
             ]);
 
@@ -152,13 +152,13 @@ class StudentImportController extends Controller
 
     private function nextFamilySequence(): int
     {
-        $pattern = '/^'.preg_quote(self::SCHOOL_CODE, '/').'-(\d+)$/';
+        $pattern = '/^'.preg_quote((string) config('pibg.school_code', 'SCH'), '/').'-(\d+)$/';
         $codes = Student::query()
-            ->where('family_code', 'like', self::SCHOOL_CODE.'-%')
+            ->where('family_code', 'like', (string) config('pibg.school_code', 'SCH').'-%')
             ->pluck('family_code')
             ->merge(
                 FamilyBilling::query()
-                    ->where('family_code', 'like', self::SCHOOL_CODE.'-%')
+                    ->where('family_code', 'like', (string) config('pibg.school_code', 'SCH').'-%')
                     ->pluck('family_code')
             );
 
@@ -176,7 +176,7 @@ class StudentImportController extends Controller
 
     private function formatFamilyCode(int $sequence): string
     {
-        return sprintf('%s-%04d', self::SCHOOL_CODE, $sequence);
+        return sprintf('%s-%04d', (string) config('pibg.school_code', 'SCH'), $sequence);
     }
 
     /**

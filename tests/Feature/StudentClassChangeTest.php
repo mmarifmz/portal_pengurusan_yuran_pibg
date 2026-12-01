@@ -20,7 +20,7 @@ it('allows system admin to change a student class and records the history', func
     $billingYear = (int) now()->year;
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-CLASS-001',
+        'family_code' => 'SCH-CLASS-001',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -29,7 +29,7 @@ it('allows system admin to change a student class and records the history', func
 
     $student = Student::query()->create([
         'student_no' => 'CLASS-001',
-        'family_code' => 'SSP-CLASS-001',
+        'family_code' => 'SCH-CLASS-001',
         'full_name' => 'Nur Class Change',
         'class_name' => '3 AKASIA',
         'billing_year' => $billingYear,
@@ -42,7 +42,7 @@ it('allows system admin to change a student class and records the history', func
         'reason' => 'Pertukaran kelas diluluskan pihak sekolah.',
     ]);
 
-    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-CLASS-001']).'#student-class-'.$student->id);
+    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-CLASS-001']).'#student-class-'.$student->id);
 
     expect($student->refresh()->getRawOriginal('class_name'))->toBe('4 BAKAWALI');
 
@@ -61,7 +61,7 @@ it('allows system admin to change a student class and records the history', func
         ->not->toContain('3 AKASIA');
 
     $this->actingAs($admin)
-        ->get(route('teacher.records.family', ['familyCode' => 'SSP-CLASS-001']))
+        ->get(route('teacher.records.family', ['familyCode' => 'SCH-CLASS-001']))
         ->assertOk()
         ->assertSee('Pertukaran Kelas Murid')
         ->assertSee('Sejarah Pertukaran Kelas')
@@ -79,7 +79,7 @@ it('rejects a class update when the new class is unchanged', function () {
 
     $student = Student::query()->create([
         'student_no' => 'CLASS-002',
-        'family_code' => 'SSP-CLASS-002',
+        'family_code' => 'SCH-CLASS-002',
         'full_name' => 'Class Unchanged',
         'class_name' => '5 CEMPAKA',
         'billing_year' => (int) now()->year,
@@ -91,7 +91,7 @@ it('rejects a class update when the new class is unchanged', function () {
             'class_student_id' => $student->id,
             'class_name' => '5 CEMPAKA',
         ])
-        ->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-CLASS-002']).'#student-class-'.$student->id)
+        ->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-CLASS-002']).'#student-class-'.$student->id)
         ->assertSessionHasErrors(['class_name']);
 
     $this->assertDatabaseMissing('student_class_changes', [
@@ -107,7 +107,7 @@ it('forbids non system admin users from changing a student class', function (str
 
     $student = Student::query()->create([
         'student_no' => 'CLASS-'.$role,
-        'family_code' => 'SSP-CLASS-'.$role,
+        'family_code' => 'SCH-CLASS-'.$role,
         'full_name' => 'Restricted Class Change',
         'class_name' => '2 AKASIA',
         'billing_year' => (int) now()->year,

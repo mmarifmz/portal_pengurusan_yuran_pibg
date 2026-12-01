@@ -21,7 +21,7 @@ it('allows system admin to view the parent access log with activity rows and sum
 
     Student::query()->create([
         'student_no' => '1A-0001',
-        'family_code' => 'SSP-M001',
+        'family_code' => 'SCH-M001',
         'full_name' => 'Nur Aina',
         'class_name' => '1 AMANAH',
         'parent_name' => 'Pn Noraini',
@@ -32,7 +32,7 @@ it('allows system admin to view the parent access log with activity rows and sum
     ]);
 
     $family = FamilyBilling::query()->create([
-        'family_code' => 'SSP-M001',
+        'family_code' => 'SCH-M001',
         'billing_year' => now()->year,
         'fee_amount' => 100,
         'paid_amount' => 100,

@@ -62,7 +62,7 @@ it('records parent space switching for dual role users', function () {
 it('records blocked parent otp access attempts', function () {
     $parent = User::factory()->create([
         'role' => 'parent',
-        'phone' => '0139906160',
+        'phone' => '0130000000',
         'is_active' => false,
     ]);
 
@@ -80,18 +80,18 @@ it('records blocked parent otp access attempts', function () {
         'full_name' => 'Blocked Child',
         'class_name' => '1 Amanah',
         'parent_name' => 'Blocked Parent',
-        'parent_phone' => '0139906160',
+        'parent_phone' => '0130000000',
         'status' => 'active',
         'billing_year' => now()->year,
     ]);
 
     $this->post(route('parent.login.request'), [
-        'phone' => '0139906160',
+        'phone' => '0130000000',
         'family_billing_id' => $family->id,
     ])->assertSessionHasErrors('phone');
 
     expect(ParentLoginAudit::query()
         ->where('action_type', 'blocked_access')
-        ->where('phone', '0139906160')
+        ->where('phone', '0130000000')
         ->exists())->toBeTrue();
 });

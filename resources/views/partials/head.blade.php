@@ -3,10 +3,10 @@
 
 @php
     $seoDefaults = [
-        'seo_site_title' => 'Portal Sumbangan PIBG SK Sri Petaling',
-        'seo_description' => 'Portal rasmi semakan dan pembayaran Sumbangan PIBG SK Sri Petaling, didukung oleh Avante Intelligence dan Arif.my sebagai inisiatif pendigitalan pendidikan sekolah.',
-        'seo_keywords' => 'Portal Sumbangan PIBG, SK Sri Petaling, Avante Intelligence, Arif.my, digitalisasi pendidikan, pendigitalan sekolah, semakan sumbangan, pembayaran PIBG, portal ibu bapa, inisiatif pendidikan digital',
-        'seo_og_site_name' => 'Portal Sumbangan PIBG SK Sri Petaling',
+        'seo_site_title' => \App\Models\SiteSetting::portalName(),
+        'seo_description' => 'Portal semakan dan pembayaran sumbangan PIBG '.\App\Models\SiteSetting::schoolName().'.',
+        'seo_keywords' => 'Portal Sumbangan PIBG, '.\App\Models\SiteSetting::schoolName().', semakan sumbangan, pembayaran PIBG, portal ibu bapa',
+        'seo_og_site_name' => \App\Models\SiteSetting::portalName(),
         'seo_favicon_url' => \App\Models\SiteSetting::faviconUrl(),
     ];
 

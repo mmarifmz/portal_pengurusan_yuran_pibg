@@ -18,7 +18,7 @@ class BillingSetupController extends Controller
             'billing_year' => ['nullable', 'integer', 'min:2020', 'max:2100'],
         ]);
 
-        $billingYear = (int) ($validated['billing_year'] ?? now()->year);
+        $billingYear = (int) ($validated['billing_year'] ?? \App\Models\SiteSetting::billingYear());
 
         $familyCodes = Student::activeFamilyCodesForYear($billingYear);
 
@@ -31,7 +31,7 @@ class BillingSetupController extends Controller
                     'billing_year' => $billingYear,
                 ],
                 [
-                    'fee_amount' => 100,
+                    'fee_amount' => \App\Models\SiteSetting::annualRate(),
                     'paid_amount' => 0,
                     'status' => 'unpaid',
                 ],

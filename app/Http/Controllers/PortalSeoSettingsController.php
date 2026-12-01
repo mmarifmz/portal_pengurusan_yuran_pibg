@@ -20,6 +20,9 @@ class PortalSeoSettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'school_name' => ['required', 'string', 'max:160'],
+            'school_contact_email' => ['nullable', 'email', 'max:255'],
+            'school_contact_phone' => ['nullable', 'string', 'max:40'],
             'seo_site_title' => ['required', 'string', 'max:160'],
             'seo_description' => ['required', 'string', 'max:500'],
             'seo_keywords' => ['required', 'string', 'max:600'],
@@ -44,6 +47,9 @@ class PortalSeoSettingsController extends Controller
         }
 
         SiteSetting::setMany([
+            'school_name' => trim((string) $validated['school_name']),
+            'school_contact_email' => trim((string) ($validated['school_contact_email'] ?? '')),
+            'school_contact_phone' => trim((string) ($validated['school_contact_phone'] ?? '')),
             'seo_site_title' => trim((string) $validated['seo_site_title']),
             'seo_description' => trim((string) $validated['seo_description']),
             'seo_keywords' => trim((string) $validated['seo_keywords']),
@@ -69,12 +75,15 @@ class PortalSeoSettingsController extends Controller
     private function defaultSettings(): array
     {
         return [
-            'seo_site_title' => 'Portal Sumbangan PIBG SK Sri Petaling',
-            'seo_description' => 'Portal rasmi semakan dan pembayaran Sumbangan PIBG SK Sri Petaling, didukung oleh Avante Intelligence dan Arif.my sebagai inisiatif pendigitalan pendidikan sekolah.',
-            'seo_keywords' => 'Portal Sumbangan PIBG, SK Sri Petaling, Avante Intelligence, Arif.my, digitalisasi pendidikan, pendigitalan sekolah, semakan sumbangan, pembayaran PIBG, portal ibu bapa, inisiatif pendidikan digital',
-            'seo_og_site_name' => 'Portal Sumbangan PIBG SK Sri Petaling',
-            'seo_favicon_url' => asset('images/sksp-logo.png'),
-            'school_logo_url' => asset('images/sksp-logo.png'),
+            'school_name' => SiteSetting::schoolName(),
+            'school_contact_email' => '',
+            'school_contact_phone' => '',
+            'seo_site_title' => SiteSetting::portalName(),
+            'seo_description' => 'Portal semakan dan pembayaran sumbangan PIBG '.SiteSetting::schoolName().'.',
+            'seo_keywords' => 'Portal Sumbangan PIBG, '.SiteSetting::schoolName().', semakan sumbangan, pembayaran PIBG, portal ibu bapa',
+            'seo_og_site_name' => SiteSetting::portalName(),
+            'seo_favicon_url' => SiteSetting::faviconUrl(),
+            'school_logo_url' => SiteSetting::schoolLogoUrl(),
             'order_id_shortform' => 'PBG',
             'social_tag_label_b40' => 'B40',
             'social_tag_label_kwap' => 'KWAP',
@@ -91,13 +100,6 @@ class PortalSeoSettingsController extends Controller
 
     private function syncPwaLogo(string $schoolLogoUrl): void
     {
-        $pwaLogoPath = public_path('logo.png');
-        $logoSourcePath = SiteSetting::schoolLogoPdfSource();
-
-        if (File::exists($logoSourcePath)) {
-            File::copy($logoSourcePath, $pwaLogoPath);
-        }
-
         $manifestPath = public_path('manifest.json');
 
         if (! File::exists($manifestPath)) {
@@ -115,8 +117,11 @@ class PortalSeoSettingsController extends Controller
         $manifestData['icons'] = [[
             'src' => $logoSrc,
             'sizes' => '512x512',
-            'type' => 'image/png',
+            'type' => str_ends_with(strtolower($logoSrc), '.svg') ? 'image/svg+xml' : 'image/png',
         ]];
+        $manifestData['name'] = SiteSetting::portalName();
+        $manifestData['short_name'] = 'Portal PIBG';
+        $manifestData['description'] = 'Portal semakan dan pembayaran sumbangan PIBG '.SiteSetting::schoolName().'.';
 
         File::put(
             $manifestPath,

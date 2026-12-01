@@ -153,7 +153,7 @@ class QrCampaignController extends Controller
     public function posterPdf(QrCampaign $qrCampaign): Response
     {
         $settings = SiteSetting::getMany([
-            'seo_og_site_name' => 'Portal Sumbangan PIBG SK Sri Petaling',
+            'seo_og_site_name' => 'Portal Sumbangan PIBG '.SiteSetting::schoolName().'',
         ]);
 
         return Pdf::loadView('system.qr-campaigns.poster-pdf', [

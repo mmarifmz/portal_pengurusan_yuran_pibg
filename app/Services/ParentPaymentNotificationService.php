@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
 use App\Models\FamilyPaymentTransaction;
 use App\Models\Student;
 use App\Models\User;
@@ -99,9 +100,9 @@ class ParentPaymentNotificationService
             '',
             '• Menyemak takwim sekolah',
             '• Melihat resit pembayaran tahun lepas dan tahun semasa',
-            '• Membuat sumbangan tambahan kepada PIBG SSP',
+            '• Membuat sumbangan tambahan kepada PIBG '.SiteSetting::schoolName(),
             '',
-            'Sekali lagi, terima kasih atas sokongan anda kepada PIBG SSP.',
+            'Sekali lagi, terima kasih atas sokongan anda kepada PIBG '.SiteSetting::schoolName().'.',
         ]);
 
         $fullMessage = implode("\n", $fullLines);
@@ -131,7 +132,7 @@ class ParentPaymentNotificationService
         }
 
         $compactLines[] = 'Resit Web: '.$receiptUrl;
-        $compactLines[] = 'Terima kasih atas sokongan anda kepada PIBG SSP.';
+        $compactLines[] = 'Terima kasih atas sokongan anda kepada PIBG '.SiteSetting::schoolName().'.';
 
         $compactMessage = implode("\n", $compactLines);
         if (mb_strlen($compactMessage) <= $maxChars) {

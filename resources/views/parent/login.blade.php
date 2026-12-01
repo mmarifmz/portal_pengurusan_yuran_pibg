@@ -15,7 +15,9 @@
                 <x-application-logo class="h-12 w-12 text-zinc-800 dark:text-zinc-100" />
                 <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-100">Log Masuk Penjaga / Ibu Bapa</h1>
                 <p class="text-sm text-zinc-600 dark:text-zinc-300">Masukkan nombor telefon anda untuk menerima kod TAC melalui WhatsApp.</p>
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">Nota tambahan: Sila hubungi Sokongan Teknikal (+60 11-1105 5569) jika memerlukan bantuan.</p>
+                @if (\App\Models\SiteSetting::contactPhone())
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">Nota tambahan: Sila hubungi sekolah di {{ \App\Models\SiteSetting::contactPhone() }} jika memerlukan bantuan.</p>
+                @endif
             </div>
 
             <form action="#" method="POST" class="space-y-5">
@@ -29,8 +31,12 @@
 
             <div class="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-4 text-xs text-zinc-700 shadow-sm dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200">
                 <p>Need help?</p>
-                <p>Pn. Mariam: <span class="font-semibold text-emerald-600">013 6454 001</span></p>
-                <p>En. Haron: <span class="font-semibold text-emerald-600">012 310 3205</span></p>
+                @if (\App\Models\SiteSetting::contactPhone())
+                    <p>Telefon sekolah: <span class="font-semibold text-emerald-600">{{ \App\Models\SiteSetting::contactPhone() }}</span></p>
+                @endif
+                @if (\App\Models\SiteSetting::contactEmail())
+                    <p>Emel sekolah: <span class="font-semibold text-emerald-600">{{ \App\Models\SiteSetting::contactEmail() }}</span></p>
+                @endif
                 <p class="mt-2 text-[11px]">If WhatsApp is not available, an email pin is sent to the registered address.</p>
             </div>
 

@@ -9,7 +9,7 @@ it('formats payment completion whatsapp message close to requested template', fu
     config()->set('services.parent_receipt_whatsapp_max_chars', 1000);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-0252',
+        'family_code' => 'SCH-0252',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -19,7 +19,7 @@ it('formats payment completion whatsapp message close to requested template', fu
     $transaction = FamilyPaymentTransaction::query()->create([
         'family_billing_id' => $billing->id,
         'payment_provider' => 'toyyibpay',
-        'external_order_id' => 'PBG-260424-LJ00-SSP',
+        'external_order_id' => 'PBG-260424-LJ00-SCH',
         'provider_invoice_no' => 'TP2604242679087716',
         'amount' => 100,
         'payer_email' => 'payer@example.test',
@@ -35,13 +35,13 @@ it('formats payment completion whatsapp message close to requested template', fu
             return str_contains($message, 'Assalamualaikum dan Salam Sejahtera,')
                 && str_contains($message, 'Pembayaran PIBG anda telah berjaya diterima.')
                 && str_contains($message, 'Berikut adalah maklumat pembayaran:')
-                && str_contains($message, '• Kod Keluarga: SSP-0252')
+                && str_contains($message, '• Kod Keluarga: SCH-0252')
                 && str_contains($message, '• Jumlah: RM100.00')
                 && str_contains($message, '• Order ID:')
                 && str_contains($message, '• Invoice: TP2604242679087716')
                 && str_contains($message, 'Resit Web:')
                 && str_contains($message, 'Sila login ke dashboard ibu bapa menggunakan nombor telefon ini.')
-                && str_contains($message, 'Membuat sumbangan tambahan kepada PIBG SSP')
+                && str_contains($message, 'Membuat sumbangan tambahan kepada PIBG Sekolah')
                 && mb_strlen($message) <= 1000;
         }))
         ->andReturn([
@@ -59,7 +59,7 @@ it('falls back to compact receipt message when whatsapp max chars is low', funct
     config()->set('services.parent_receipt_whatsapp_max_chars', 220);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-0900',
+        'family_code' => 'SCH-0900',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -69,7 +69,7 @@ it('falls back to compact receipt message when whatsapp max chars is low', funct
     $transaction = FamilyPaymentTransaction::query()->create([
         'family_billing_id' => $billing->id,
         'payment_provider' => 'toyyibpay',
-        'external_order_id' => 'PBG-260424-ABCD-SSP',
+        'external_order_id' => 'PBG-260424-ABCD-SCH',
         'provider_invoice_no' => 'TP2604249999',
         'amount' => 100,
         'payer_email' => 'payer@example.test',

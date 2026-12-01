@@ -12,7 +12,7 @@ class StudentFamilyController extends Controller
 {
     public function index(Request $request): View
     {
-        $billingYear = now()->year;
+        $billingYear = \App\Models\SiteSetting::billingYear();
         $includeTransferred = $request->boolean('include_transferred');
 
         $studentsQuery = Student::query();

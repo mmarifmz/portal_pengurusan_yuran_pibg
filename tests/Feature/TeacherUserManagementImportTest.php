@@ -19,7 +19,7 @@ it('imports teacher csv rows and creates teacher users', function () {
     $response = $this->actingAs($admin)->post(route('super-teacher.teachers.import'), [
         'teachers_csv' => teacherCsvUpload(implode("\n", [
             'Name,Phone,Email,Group,Class',
-            'SSP 4 Angsana - Cikgu Farahani,0139906160,cikgu.farahani@sripetaling.edu.my,TAHAP 2,4 ANGSANA',
+            'SCH 4 Angsana - Cikgu Contoh,0130000000,cikgu.contoh@school.example,TAHAP 2,4 ANGSANA',
         ])),
         'auto_assign_class' => '1',
     ]);
@@ -28,7 +28,7 @@ it('imports teacher csv rows and creates teacher users', function () {
         ->assertRedirect(route('super-teacher.teachers.index'))
         ->assertSessionHas('teacher_import_summary');
 
-    $teacher = User::query()->where('email', 'cikgu.farahani@sripetaling.edu.my')->first();
+    $teacher = User::query()->where('email', 'cikgu.contoh@school.example')->first();
 
     expect($teacher)->not->toBeNull();
     expect($teacher->role)->toBe('teacher');
@@ -68,7 +68,7 @@ it('assigns class names during import when a matching class exists', function ()
     $this->actingAs($admin)->post(route('super-teacher.teachers.import'), [
         'teachers_csv' => teacherCsvUpload(implode("\n", [
             'Name,Phone,Email,Group,Class',
-            'Class Teacher,+60139906160,class.teacher@example.test,TAHAP 2,  4 angsana  ',
+            'Class Teacher,+60130000000,class.teacher@example.test,TAHAP 2,  4 angsana  ',
         ])),
         'auto_assign_class' => '1',
     ])->assertRedirect(route('super-teacher.teachers.index'));
@@ -110,7 +110,7 @@ it('normalizes imported teacher phones into malaysia whatsapp format', function 
     $this->actingAs($admin)->post(route('super-teacher.teachers.import'), [
         'teachers_csv' => teacherCsvUpload(implode("\n", [
             'Name,Phone,Email,Group,Class',
-            'Normalized Phone,+60 13-990 6160,normalized.phone@example.test,TAHAP 2,4 ANGSANA',
+            'Normalized Phone,+60 13-000 0000,normalized.phone@example.test,TAHAP 2,4 ANGSANA',
         ])),
         'auto_assign_class' => '0',
     ])->assertRedirect(route('super-teacher.teachers.index'));
@@ -118,7 +118,7 @@ it('normalizes imported teacher phones into malaysia whatsapp format', function 
     $teacher = User::query()->where('email', 'normalized.phone@example.test')->first();
 
     expect($teacher)->not->toBeNull();
-    expect($teacher->phone)->toBe('+60139906160');
+    expect($teacher->phone)->toBe('+60130000000');
 });
 
 it('batch enables whatsapp only for eligible assigned active teachers', function () {
@@ -126,7 +126,7 @@ it('batch enables whatsapp only for eligible assigned active teachers', function
 
     $eligibleTeacher = User::factory()->create([
         'role' => 'teacher',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
         'receive_whatsapp_notifications' => false,
@@ -164,7 +164,7 @@ it('updates invite status when a teacher invite is sent', function () {
 
     $teacher = User::factory()->create([
         'role' => 'teacher',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
         'class_name' => '4 ANGSANA',
         'is_active' => true,
         'invite_status' => 'pending',
@@ -192,13 +192,13 @@ it('converts an existing parent user into a teacher during import without creati
         'role' => 'parent',
         'name' => 'Parent Teacher',
         'email' => 'parent.teacher@example.test',
-        'phone' => '+60139906160',
+        'phone' => '+60130000000',
     ]);
 
     $response = $this->actingAs($admin)->post(route('super-teacher.teachers.import'), [
         'teachers_csv' => teacherCsvUpload(implode("\n", [
             'Name,Phone,Email,Group,Class',
-            'Cikgu Parent Teacher,0139906160,parent.teacher@example.test,TAHAP 2,5 CEMPAKA',
+            'Cikgu Parent Teacher,0130000000,parent.teacher@example.test,TAHAP 2,5 CEMPAKA',
         ])),
         'auto_assign_class' => '1',
         'enable_whatsapp_notifications' => '1',
@@ -310,7 +310,7 @@ it('keeps failed-row csv available after the import summary page loads', functio
     $this->actingAs($admin)->post(route('super-teacher.teachers.import'), [
         'teachers_csv' => teacherCsvUpload(implode("\n", [
             'Name,Phone,Email,Group,Class',
-            'SSP 2 Akasia - Cikgu Aina Syhaqirien,+60148020181,cikgu.aina.syhaqirien@sripetaling.edu.my,TAHAP 1,2 AKASIA',
+            'SCH 2 Akasia - Cikgu Aina Syhaqirien,+60148020181,cikgu.aina.syhaqirien@school.example,TAHAP 1,2 AKASIA',
         ])),
         'auto_assign_class' => '1',
     ])->assertRedirect(route('super-teacher.teachers.index'));

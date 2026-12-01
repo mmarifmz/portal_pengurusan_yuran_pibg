@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Services\FamilyPaymentPlanService;
 use App\Services\ToyyibPayService;
 
-function createGatewayTestFamily(string $familyCode = 'SSP-GATEWAY-001'): array
+function createGatewayTestFamily(string $familyCode = 'SCH-GATEWAY-001'): array
 {
     $digits = preg_replace('/\D+/', '', $familyCode) ?? '';
     $phone = '0128'.str_pad(substr($digits !== '' ? $digits : (string) abs(crc32($familyCode)), -6), 6, '0', STR_PAD_LEFT);
@@ -58,7 +58,7 @@ it('omits duitnow qr payload fields when qr is disabled', function () {
         'charge_duitnow_qr_to_customer' => true,
     ]);
 
-    [$billing, $parent] = createGatewayTestFamily('SSP-GATEWAY-FULL');
+    [$billing, $parent] = createGatewayTestFamily('SCH-GATEWAY-FULL');
 
     $toyyib = \Mockery::mock(ToyyibPayService::class);
     $toyyib->shouldReceive('createBill')
@@ -97,7 +97,7 @@ it('includes duitnow qr payload fields when qr is enabled for installment bills'
         'charge_duitnow_qr_to_customer' => true,
     ]);
 
-    [$billing, $parent] = createGatewayTestFamily('SSP-GATEWAY-INSTALL');
+    [$billing, $parent] = createGatewayTestFamily('SCH-GATEWAY-INSTALL');
     $plan = app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $installment = $plan->installments()->where('installment_no', 1)->firstOrFail();
 
@@ -153,7 +153,7 @@ it('prevents system admin from disabling both fpx and duitnow qr', function () {
 });
 
 it('shows the correct parent payment notice for each enabled gateway combination', function () {
-    [$billing, $parent] = createGatewayTestFamily('SSP-GATEWAY-NOTICE');
+    [$billing, $parent] = createGatewayTestFamily('SCH-GATEWAY-NOTICE');
 
     PaymentGatewaySetting::query()->create([
         'enable_fpx' => true,

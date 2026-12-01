@@ -7,7 +7,7 @@ use App\Models\User;
 function seedReportingSmokeData(): void
 {
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-SMOKE-001',
+        'family_code' => 'SCH-SMOKE-001',
         'billing_year' => now()->year,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -16,7 +16,7 @@ function seedReportingSmokeData(): void
 
     Student::query()->create([
         'student_no' => 'SMOKE-001',
-        'family_code' => 'SSP-SMOKE-001',
+        'family_code' => 'SCH-SMOKE-001',
         'full_name' => 'Murid Smoke Test',
         'class_name' => '5 Bestari',
         'parent_name' => 'Ibu Smoke Test',

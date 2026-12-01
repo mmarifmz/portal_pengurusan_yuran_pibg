@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <meta charset="utf-8">
-    <title>Resit Transaksi Sumbangan PIBG SK Sri Petaling</title>
+    <title>Resit Transaksi Sumbangan PIBG {{ \App\Models\SiteSetting::schoolName() }}</title>
     <style>
         body {
             font-family: DejaVu Sans, Arial, sans-serif;
@@ -181,9 +181,13 @@
                         <td>
                             <p class="hero-meta">Portal Sumbangan PIBG</p>
                             <p class="hero-title">Resit Transaksi Sumbangan PIBG</p>
+                            <p class="hero-sub">{{ \App\Models\SiteSetting::schoolName() }}</p>
+                            @if (\App\Models\SiteSetting::contactEmail())
+                                <p class="hero-sub">{{ \App\Models\SiteSetting::contactEmail() }}</p>
+                            @endif
                             <p class="hero-sub">Rujukan {{ $transaction->receipt_uuid }}</p>
                         </td>
-                        <td style="text-align: right; width: 70px;"><img src="{{ $schoolLogoPdfSource ?? public_path('images/sksp-logo.png') }}" alt="Logo Sekolah" class="hero-logo"></td>
+                        <td style="text-align: right; width: 70px;"><img src="{{ $schoolLogoPdfSource ?? \App\Models\SiteSetting::schoolLogoPdfSource() }}" alt="Logo Sekolah" class="hero-logo"></td>
                     </tr>
                 </table>
             </div>

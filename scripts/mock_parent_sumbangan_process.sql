@@ -2,7 +2,7 @@ START TRANSACTION;
 
 SET @billing_id := 363;
 SET @user_id := 7;
-SET @family_code := 'SSP-0361';
+SET @family_code := 'SCH-0361';
 
 UPDATE family_billings
 SET paid_amount = fee_amount,
@@ -23,7 +23,7 @@ SELECT
     @billing_id, @user_id, 'toyyibpay', @order_main, UUID(),
     @bill_main, CONCAT('REF', FLOOR(RAND()*900000)+100000), CONCAT('INV', FLOOR(RAND()*900000)+100000),
     100.00, 100.00, 0.00,
-    'Parent SSP-0361', 'parent.ssp0361@example.com', '0146364001', NULL,
+    'Parent SCH-0361', 'parent.sch0361@example.com', '0146364001', NULL,
     'success', 'successful', 'Mock initial yuran payment',
     DATE_SUB(NOW(), INTERVAL 2 DAY),
     JSON_OBJECT('donation', 0, 'outstanding_at_checkout', 100, 'tester_mode', FALSE),
@@ -50,7 +50,7 @@ SELECT
     @billing_id, @user_id, 'toyyibpay', @order_extra, UUID(),
     @bill_extra, CONCAT('REF', FLOOR(RAND()*900000)+100000), CONCAT('INV', FLOOR(RAND()*900000)+100000),
     60.00, 0.00, 60.00,
-    'Parent SSP-0361', 'parent.ssp0361@example.com', '0146364001',
+    'Parent SCH-0361', 'parent.sch0361@example.com', '0146364001',
     'Sumbangan tambahan untuk aktiviti kelas dan kebajikan murid.',
     'success', 'successful', 'Mock additional donation after paid yuran',
     NOW(),

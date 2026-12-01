@@ -28,7 +28,7 @@ class ParentDashboardController extends Controller
     {
         $parentUser = $request->user();
         $request->session()->put('active_portal_space', 'parent');
-        $billingYear = now()->year;
+        $billingYear = \App\Models\SiteSetting::billingYear();
         $isTesterMode = (bool) $parentUser?->isParentTester();
 
         $accessibleFamilyCodes = $this->parentAccountService->accessibleFamilyCodesForUser($parentUser);
@@ -323,7 +323,7 @@ class ParentDashboardController extends Controller
             }
         }
 
-        return public_path('images/sksp-logo.png');
+        return SiteSetting::schoolLogoPdfSource();
     }
 
     private function legacyReceiptRujukanSuffix(Collection $payments): string
@@ -340,7 +340,7 @@ class ParentDashboardController extends Controller
 
     public function classProgress(Request $request): View
     {
-        $billingYear = (int) now()->year;
+        $billingYear = (int) \App\Models\SiteSetting::billingYear();
 
         $students = Student::query()
             ->active()

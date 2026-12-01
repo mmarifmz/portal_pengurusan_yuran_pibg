@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Models\FamilyBilling;
 use App\Models\ParentLoginAudit;
 use App\Models\ParentLoginInvite;
@@ -137,7 +138,7 @@ class TeacherFamilyLoginMonitorController extends Controller
 
         $loginLink = route('parent.invite.login', ['token' => $invite->token]);
 
-        $message = "Assalamualaikum & Salam Sejahtera, nombor telefon anda telah didaftarkan ke Portal PIBG SSP secara manual.\n"
+        $message = "Assalamualaikum & Salam Sejahtera, nombor telefon anda telah didaftarkan ke Portal PIBG ".SiteSetting::schoolName()." secara manual.\n"
             ."Sila klik link ini untuk membuat bayaran sumbangan : <{$loginLink}>\n"
             .'Pautan ini sah selama 24 jam.';
 

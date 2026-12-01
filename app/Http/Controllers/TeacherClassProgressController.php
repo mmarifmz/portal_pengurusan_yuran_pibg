@@ -33,7 +33,7 @@ class TeacherClassProgressController extends Controller
 
     public function index(Request $request): View
     {
-        $billingYear = (int) now()->year;
+        $billingYear = (int) \App\Models\SiteSetting::billingYear();
         $viewer = $request->user();
         $canManageWhatsapp = (bool) $viewer?->isSystemAdmin();
         $leaderboardRows = $viewer
@@ -67,7 +67,7 @@ class TeacherClassProgressController extends Controller
 
     public function classDetails(Request $request, string $class): JsonResponse
     {
-        $billingYear = (int) $request->integer('billing_year', (int) now()->year);
+        $billingYear = (int) $request->integer('billing_year', (int) \App\Models\SiteSetting::billingYear());
         $className = trim(urldecode($class));
 
         try {
@@ -83,7 +83,7 @@ class TeacherClassProgressController extends Controller
 
     public function classPdf(Request $request, string $class): Response
     {
-        $billingYear = (int) $request->integer('billing_year', (int) now()->year);
+        $billingYear = (int) $request->integer('billing_year', (int) \App\Models\SiteSetting::billingYear());
         $className = trim(urldecode($class));
 
         try {
@@ -112,7 +112,7 @@ class TeacherClassProgressController extends Controller
 
     public function allClassesPdfZip(Request $request): BinaryFileResponse
     {
-        $billingYear = (int) $request->integer('billing_year', (int) now()->year);
+        $billingYear = (int) $request->integer('billing_year', (int) \App\Models\SiteSetting::billingYear());
         $viewer = $request->user();
         $generatedAt = now();
         $schoolLogoSource = SiteSetting::schoolLogoPdfSource();
@@ -201,7 +201,7 @@ class TeacherClassProgressController extends Controller
 
     public function whatsappPreview(Request $request, string $class): JsonResponse
     {
-        $billingYear = (int) $request->integer('billing_year', (int) now()->year);
+        $billingYear = (int) $request->integer('billing_year', (int) \App\Models\SiteSetting::billingYear());
         $className = trim(urldecode($class));
         try {
             $preview = $this->classTeacherWhatsAppReportService->previewForClass($billingYear, $className);
@@ -270,7 +270,7 @@ class TeacherClassProgressController extends Controller
             'class_names.*' => ['string'],
         ]);
 
-        $billingYear = (int) ($validated['billing_year'] ?? now()->year);
+        $billingYear = (int) ($validated['billing_year'] ?? \App\Models\SiteSetting::billingYear());
         $classNames = collect($validated['class_names'] ?? [])
             ->map(fn ($className): string => trim((string) $className))
             ->filter()

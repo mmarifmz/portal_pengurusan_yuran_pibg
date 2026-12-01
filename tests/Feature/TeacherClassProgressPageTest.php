@@ -26,7 +26,7 @@ it('allows teacher roles to access class progress page', function () {
     $billingYear = (int) now()->year;
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-CPG1',
+        'family_code' => 'SCH-CPG1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -35,7 +35,7 @@ it('allows teacher roles to access class progress page', function () {
 
     Student::query()->create([
         'student_no' => 'CPG-0001',
-        'family_code' => 'SSP-CPG1',
+        'family_code' => 'SCH-CPG1',
         'full_name' => 'Aina Sofea',
         'class_name' => '1 Angsana',
         'parent_name' => 'Puan Niza',
@@ -52,7 +52,7 @@ it('allows teacher roles to access class progress page', function () {
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-CPG3',
+        'family_code' => 'SCH-CPG3',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -61,7 +61,7 @@ it('allows teacher roles to access class progress page', function () {
 
     Student::query()->create([
         'student_no' => 'CPG-0003',
-        'family_code' => 'SSP-CPG3',
+        'family_code' => 'SCH-CPG3',
         'full_name' => 'Danish Irfan',
         'class_name' => '1 Alamanda',
         'parent_name' => 'Encik Firdaus',
@@ -103,7 +103,7 @@ it('allows system admin to see whatsapp actions on class progress page', functio
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-CPG2',
+        'family_code' => 'SCH-CPG2',
         'billing_year' => (int) now()->year,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -112,7 +112,7 @@ it('allows system admin to see whatsapp actions on class progress page', functio
 
     Student::query()->create([
         'student_no' => 'CPG-0002',
-        'family_code' => 'SSP-CPG2',
+        'family_code' => 'SCH-CPG2',
         'full_name' => 'Danish Irfan',
         'class_name' => '1 Angsana',
         'parent_name' => 'Puan Niza',
@@ -142,8 +142,8 @@ it('allows system admin to download one class pdf per file in a zip archive', fu
     $billingYear = (int) now()->year;
 
     foreach ([
-        ['class_name' => '1 Angsana', 'family_code' => 'SSP-ZIP-001', 'student_no' => 'ZIP-0001'],
-        ['class_name' => '2 Bestari', 'family_code' => 'SSP-ZIP-002', 'student_no' => 'ZIP-0002'],
+        ['class_name' => '1 Angsana', 'family_code' => 'SCH-ZIP-001', 'student_no' => 'ZIP-0001'],
+        ['class_name' => '2 Bestari', 'family_code' => 'SCH-ZIP-002', 'student_no' => 'ZIP-0002'],
     ] as $index => $row) {
         FamilyBilling::query()->create([
             'family_code' => $row['family_code'],
@@ -228,14 +228,14 @@ it('downloads a class payment report pdf with authorised details', function () {
 
     foreach ([
         [
-            'family_code' => 'SSP-PDF-PAID',
+            'family_code' => 'SCH-PDF-PAID',
             'paid_amount' => 100,
             'status' => 'paid',
             'student_no' => 'PDF-0001',
             'full_name' => 'Ali Imran',
         ],
         [
-            'family_code' => 'SSP-PDF-UNPAID',
+            'family_code' => 'SCH-PDF-UNPAID',
             'paid_amount' => 0,
             'status' => 'pending',
             'student_no' => 'PDF-0002',

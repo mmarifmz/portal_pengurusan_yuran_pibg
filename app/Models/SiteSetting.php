@@ -15,7 +15,43 @@ class SiteSetting extends Model
     ];
 
     private const CACHE_KEY = 'site_settings.map.v1';
-    private const DEFAULT_LOGO_ASSET = 'images/sksp-logo.png';
+    private const DEFAULT_LOGO_ASSET = 'logo.png';
+
+    public static function schoolName(): string
+    {
+        return trim((string) (self::allAsMap()['school_name'] ?? config('pibg.school_name', 'Sekolah')))
+            ?: 'Sekolah';
+    }
+
+    public static function schoolCode(): string
+    {
+        return strtoupper((string) config('pibg.school_code', 'SCH'));
+    }
+
+    public static function portalName(): string
+    {
+        return 'Portal Sumbangan PIBG '.self::schoolName();
+    }
+
+    public static function contactEmail(): string
+    {
+        return trim((string) (self::allAsMap()['school_contact_email'] ?? ''));
+    }
+
+    public static function contactPhone(): string
+    {
+        return trim((string) (self::allAsMap()['school_contact_phone'] ?? ''));
+    }
+
+    public static function billingYear(): int
+    {
+        return (int) config('pibg.billing_year', now()->year);
+    }
+
+    public static function annualRate(): float
+    {
+        return (float) config('pibg.annual_rate', 100);
+    }
 
     /**
      * @return array<string, string>

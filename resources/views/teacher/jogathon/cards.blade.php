@@ -4,7 +4,7 @@
             <p class="text-xs font-bold uppercase tracking-[0.24em] text-lime-200">Jogathon Digital</p>
             <h1 class="mt-2 text-3xl font-black tracking-tight">Daftar Nombor Kad Peserta</h1>
             <p class="mt-2 max-w-3xl text-sm leading-6 text-emerald-50">
-                Daftar nombor kad fizikal seperti <span class="font-mono font-bold">ssp-0001</span>. Nombor ini menjadi pautan pendek peserta dan boleh digunakan pada QR kad.
+                Daftar nombor kad fizikal seperti <span class="font-mono font-bold">{{ strtolower(\App\Models\SiteSetting::schoolCode()) }}-0001</span>. Nombor ini menjadi pautan pendek peserta dan boleh digunakan pada QR kad.
             </p>
         </header>
 
@@ -58,7 +58,7 @@
                                             <form method="POST" action="{{ route('system.jogathon.participants.physical-card-number.update', $participant) }}" class="flex min-w-[16rem] gap-2">
                                                 @csrf
                                                 @method('PATCH')
-                                                <input name="physical_card_number" value="{{ old('physical_card_number', $participant->physical_card_number) }}" placeholder="ssp-0001" pattern="ssp-[0-9]{4,8}" class="w-32 rounded-lg border-zinc-300 font-mono text-xs lowercase">
+                                                <input name="physical_card_number" value="{{ old('physical_card_number', $participant->physical_card_number) }}" placeholder="{{ strtolower(\App\Models\SiteSetting::schoolCode()) }}-0001" pattern="{{ strtolower(\App\Models\SiteSetting::schoolCode()) }}-[0-9]{4,8}" class="w-32 rounded-lg border-zinc-300 font-mono text-xs lowercase">
                                                 <button class="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900">Simpan</button>
                                             </form>
                                         </td>

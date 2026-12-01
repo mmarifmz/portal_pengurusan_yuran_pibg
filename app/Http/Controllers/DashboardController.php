@@ -46,9 +46,9 @@ class DashboardController extends Controller
         }
 
         $role = $user?->isParent() ? 'parent' : 'staff';
-        $billingYear = now()->year;
+        $billingYear = \App\Models\SiteSetting::billingYear();
 
-        $currentYear = (int) now()->year;
+        $currentYear = \App\Models\SiteSetting::billingYear();
 
         $yearOptions = collect()
             ->merge(FamilyBilling::query()->distinct()->pluck('billing_year'))
@@ -164,7 +164,7 @@ class DashboardController extends Controller
                     ->first() ?? 'Unassigned');
             });
 
-        // Aggregate paid portal transactions per family, then cap yuran at RM100 per family.
+        // Aggregate paid portal transactions per family, then cap yuran at each recorded family bill.
         // This prevents yuran overcount when the same family pays in multiple transactions.
         $portalFamilyTransactionTotals = collect();
         if (! $useLegacyKpiSource) {
@@ -662,6 +662,12 @@ class DashboardController extends Controller
             'message' => ['required', 'string', 'max:1000'],
         ]);
 
+        $treasuryPhone = $this->normalizeWaPhone((string) config('services.treasury_whatsapp_phone', ''));
+
+        if ($treasuryPhone === '') {
+            return back()->with('error', 'Nombor WhatsApp bendahari belum dikonfigurasi.');
+        }
+
         $user = $request->user();
         $entry = sprintf(
             '[%s] %s (%s): %s\\n',
@@ -690,8 +696,6 @@ Daripada:
 Portal Sumbangan:
 '
             .$portalUrl;
-
-        $treasuryPhone = $this->normalizeWaPhone((string) config('services.treasury_whatsapp_phone', '60136454001'));
 
         return redirect()->away('https://wa.me/'.$treasuryPhone.'?text='.rawurlencode($waText));
     }
@@ -732,7 +736,7 @@ Portal Sumbangan:
         $digits = preg_replace('/\\D+/', '', $phone) ?? '';
 
         if ($digits === '') {
-            return '60136454001';
+            return '';
         }
 
         if (str_starts_with($digits, '60')) {

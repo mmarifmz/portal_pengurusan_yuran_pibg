@@ -22,7 +22,7 @@ it('shows social tag analytics for system admin with hashtag counts', function (
 
     Student::query()->create([
         'student_no' => 'STAG-001',
-        'family_code' => 'SSP-TAG1',
+        'family_code' => 'SCH-TAG1',
         'full_name' => 'Nur Aisyah',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -33,7 +33,7 @@ it('shows social tag analytics for system admin with hashtag counts', function (
 
     Student::query()->create([
         'student_no' => 'STAG-002',
-        'family_code' => 'SSP-TAG2',
+        'family_code' => 'SCH-TAG2',
         'full_name' => 'Hakim',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -95,7 +95,7 @@ it('allows system admin to bulk apply selected social tag to matched student fam
 
     Student::query()->create([
         'student_no' => 'BULK-001',
-        'family_code' => 'SSP-BULK1',
+        'family_code' => 'SCH-BULK1',
         'full_name' => 'Muhammad Zahir Iman',
         'class_name' => '1 Alamanda',
         'billing_year' => $billingYear,
@@ -104,7 +104,7 @@ it('allows system admin to bulk apply selected social tag to matched student fam
 
     Student::query()->create([
         'student_no' => 'BULK-002',
-        'family_code' => 'SSP-BULK1',
+        'family_code' => 'SCH-BULK1',
         'full_name' => 'Nur Dania',
         'class_name' => '3 Angsana',
         'billing_year' => $billingYear,
@@ -113,7 +113,7 @@ it('allows system admin to bulk apply selected social tag to matched student fam
 
     Student::query()->create([
         'student_no' => 'BULK-003',
-        'family_code' => 'SSP-BULK2',
+        'family_code' => 'SCH-BULK2',
         'full_name' => 'Orang Lain',
         'class_name' => '1 Alamanda',
         'billing_year' => $billingYear,
@@ -129,8 +129,8 @@ it('allows system admin to bulk apply selected social tag to matched student fam
 
     $response->assertRedirect();
 
-    expect(Student::query()->where('family_code', 'SSP-BULK1')->where('is_b40', true)->count())->toBe(2);
-    expect(Student::query()->where('family_code', 'SSP-BULK2')->where('is_b40', true)->count())->toBe(0);
+    expect(Student::query()->where('family_code', 'SCH-BULK1')->where('is_b40', true)->count())->toBe(2);
+    expect(Student::query()->where('family_code', 'SCH-BULK2')->where('is_b40', true)->count())->toBe(0);
 });
 
 it('shows filtered student list for system admin when selecting social tag group', function () {
@@ -149,7 +149,7 @@ it('shows filtered student list for system admin when selecting social tag group
 
     Student::query()->create([
         'student_no' => 'FLT-001',
-        'family_code' => 'SSP-FLT1',
+        'family_code' => 'SCH-FLT1',
         'full_name' => 'Aina',
         'class_name' => '2 Angsana',
         'billing_year' => $billingYear,
@@ -158,7 +158,7 @@ it('shows filtered student list for system admin when selecting social tag group
 
     Student::query()->create([
         'student_no' => 'FLT-002',
-        'family_code' => 'SSP-FLT2',
+        'family_code' => 'SCH-FLT2',
         'full_name' => 'Hafiz',
         'class_name' => '2 Angsana',
         'billing_year' => $billingYear,
@@ -172,8 +172,8 @@ it('shows filtered student list for system admin when selecting social tag group
 
     $response->assertOk();
     $response->assertSee('Student List');
-    $response->assertSee('SSP-FLT1');
-    $response->assertDontSee('SSP-FLT2');
+    $response->assertSee('SCH-FLT1');
+    $response->assertDontSee('SCH-FLT2');
 });
 
 it('allows system admin to create, update, and delete unused master social tags', function () {
@@ -227,7 +227,7 @@ it('allows system admin to bulk apply real social tags onto family billing assig
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-TAGREAL1',
+        'family_code' => 'SCH-TAGREAL1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -236,7 +236,7 @@ it('allows system admin to bulk apply real social tags onto family billing assig
 
     Student::query()->create([
         'student_no' => 'TAGREAL-001',
-        'family_code' => 'SSP-TAGREAL1',
+        'family_code' => 'SCH-TAGREAL1',
         'full_name' => 'Nur Amalina',
         'class_name' => '2 Aman',
         'billing_year' => $billingYear,
@@ -251,7 +251,7 @@ it('allows system admin to bulk apply real social tags onto family billing assig
 
     $response->assertRedirect();
 
-    $billing = FamilyBilling::query()->where('family_code', 'SSP-TAGREAL1')->firstOrFail();
+    $billing = FamilyBilling::query()->where('family_code', 'SCH-TAGREAL1')->firstOrFail();
     expect($billing->socialTags()->pluck('name')->all())->toContain('Asnaf');
     expect($billing->fresh()->social_tag)->toBe('Asnaf');
 });
@@ -272,7 +272,7 @@ it('shows detailed bulk upload fix lists for invalid duplicate unmatched and amb
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-BULK-OK',
+        'family_code' => 'SCH-BULK-OK',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -281,7 +281,7 @@ it('shows detailed bulk upload fix lists for invalid duplicate unmatched and amb
 
     Student::query()->create([
         'student_no' => 'BULK-REPORT-001',
-        'family_code' => 'SSP-BULK-OK',
+        'family_code' => 'SCH-BULK-OK',
         'full_name' => 'Nur Ok',
         'class_name' => '1 Aman',
         'billing_year' => $billingYear,
@@ -289,7 +289,7 @@ it('shows detailed bulk upload fix lists for invalid duplicate unmatched and amb
 
     Student::query()->create([
         'student_no' => 'BULK-REPORT-002',
-        'family_code' => 'SSP-NOBILL',
+        'family_code' => 'SCH-NOBILL',
         'full_name' => 'No Billing',
         'class_name' => '1 Aman',
         'billing_year' => $billingYear,
@@ -297,7 +297,7 @@ it('shows detailed bulk upload fix lists for invalid duplicate unmatched and amb
 
     Student::query()->create([
         'student_no' => 'BULK-REPORT-003',
-        'family_code' => 'SSP-AMB-1',
+        'family_code' => 'SCH-AMB-1',
         'full_name' => 'Siti Same',
         'class_name' => '1 Aman',
         'billing_year' => $billingYear,
@@ -305,7 +305,7 @@ it('shows detailed bulk upload fix lists for invalid duplicate unmatched and amb
 
     Student::query()->create([
         'student_no' => 'BULK-REPORT-004',
-        'family_code' => 'SSP-AMB-2',
+        'family_code' => 'SCH-AMB-2',
         'full_name' => 'Siti Same',
         'class_name' => '1 Aman',
         'billing_year' => $billingYear,
@@ -360,5 +360,5 @@ it('shows detailed bulk upload fix lists for invalid duplicate unmatched and amb
     $response->assertSee('Multiple family matches');
     $response->assertSee('SITI SAME');
     $response->assertSee('Matched but no billing');
-    $response->assertSee('SSP-NOBILL');
+    $response->assertSee('SCH-NOBILL');
 });

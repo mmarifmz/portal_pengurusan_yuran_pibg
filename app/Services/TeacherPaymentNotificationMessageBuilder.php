@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Route;
 
 class TeacherPaymentNotificationMessageBuilder
@@ -85,7 +86,7 @@ class TeacherPaymentNotificationMessageBuilder
         $lines[] = 'Semakan status kutipan kelas:';
         $lines[] = $this->teacherDashboardUrl();
         $lines[] = '';
-        $lines[] = 'Terima kasih atas kerjasama dan sokongan cikgu terhadap pengurusan PIBG SK Sri Petaling 🤝';
+        $lines[] = 'Terima kasih atas kerjasama dan sokongan cikgu terhadap pengurusan PIBG '.SiteSetting::schoolName().' 🤝';
 
         return implode("\n", $lines);
     }

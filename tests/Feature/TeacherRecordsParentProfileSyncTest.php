@@ -17,7 +17,7 @@ it('syncs placeholder parent profiles from payment checkout payer data', functio
     $billingYear = (int) now()->year;
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-SYNC1',
+        'family_code' => 'SCH-SYNC1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -40,30 +40,30 @@ it('syncs placeholder parent profiles from payment checkout payer data', functio
 
     Student::query()->create([
         'student_no' => 'SYNC-001',
-        'family_code' => 'SSP-SYNC1',
+        'family_code' => 'SCH-SYNC1',
         'full_name' => 'Anak Satu',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
         'parent_name' => '-',
-        'parent_email' => 'parent-ssp-sync1@placeholder.local',
+        'parent_email' => 'parent-sch-sync1@placeholder.local',
         'parent_phone' => '0196156805',
     ]);
 
     Student::query()->create([
         'student_no' => 'SYNC-002',
-        'family_code' => 'SSP-SYNC1',
+        'family_code' => 'SCH-SYNC1',
         'full_name' => 'Anak Dua',
         'class_name' => '3 Azalea',
         'billing_year' => $billingYear,
-        'parent_name' => 'PARENT SSP-SYNC1',
-        'parent_email' => 'parent-ssp-sync1-2@placeholder.local',
+        'parent_name' => 'PARENT SCH-SYNC1',
+        'parent_email' => 'parent-sch-sync1-2@placeholder.local',
         'parent_phone' => '0196156805',
     ]);
 
     $parentUser = User::factory()->create([
         'role' => 'parent',
         'name' => '-',
-        'email' => 'parent-ssp-sync1-0196156805@placeholder.local',
+        'email' => 'parent-sch-sync1-0196156805@placeholder.local',
         'phone' => '0196156805',
         'email_verified_at' => now(),
     ]);
@@ -73,7 +73,7 @@ it('syncs placeholder parent profiles from payment checkout payer data', functio
     $response->assertRedirect(route('teacher.records'));
 
     $updatedStudents = Student::query()
-        ->where('family_code', 'SSP-SYNC1')
+        ->where('family_code', 'SCH-SYNC1')
         ->get();
 
     expect($updatedStudents->pluck('parent_name')->unique()->all())

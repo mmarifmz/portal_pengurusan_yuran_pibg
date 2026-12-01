@@ -12,7 +12,7 @@ use App\Services\FamilyPaymentPlanService;
 use App\Services\PaymentReportingService;
 use App\Services\ToyyibPayService;
 
-function createParentFamilyBilling(string $familyCode = 'SSP-INSTALL-001'): array
+function createParentFamilyBilling(string $familyCode = 'SCH-INSTALL-001'): array
 {
     $billing = FamilyBilling::query()->create([
         'family_code' => $familyCode,
@@ -23,7 +23,7 @@ function createParentFamilyBilling(string $familyCode = 'SSP-INSTALL-001'): arra
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1001',
+        'student_no' => 'SCH1001',
         'family_code' => $familyCode,
         'full_name' => 'Alya Batrisyia',
         'class_name' => '6 Bestari',
@@ -90,7 +90,7 @@ function enableAllSplitCampaign(): void
 
 it('lets a parent select the 2-time payment plan', function () {
     enableAllSplitCampaign();
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-2X');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-2X');
 
     $response = $this
         ->actingAs($parent)
@@ -110,7 +110,7 @@ it('lets a parent select the 2-time payment plan', function () {
 
 it('lets a parent select the 3-time payment plan', function () {
     enableAllSplitCampaign();
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-3X');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-3X');
 
     $response = $this
         ->actingAs($parent)
@@ -130,7 +130,7 @@ it('lets a parent select the 3-time payment plan', function () {
 
 it('lets a parent change from ansuran 2 kali to bayaran penuh before any payment is made', function () {
     enableAllSplitCampaign();
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-CHANGE-TO-FULL');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-CHANGE-TO-FULL');
 
     $this->actingAs($parent)
         ->withSession(parentBillingSession($billing))
@@ -167,7 +167,7 @@ it('lets a parent change from ansuran 2 kali to bayaran penuh before any payment
 
 it('lets a parent change from bayaran penuh to ansuran 3 kali before any payment is made', function () {
     enableAllSplitCampaign();
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-CHANGE-TO-3X');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-CHANGE-TO-3X');
 
     $this->actingAs($parent)
         ->withSession(parentBillingSession($billing))
@@ -203,7 +203,7 @@ it('lets a parent change from bayaran penuh to ansuran 3 kali before any payment
 });
 
 it('does not let a parent change plan after the first installment is paid', function () {
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-CHANGE-BLOCKED');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-CHANGE-BLOCKED');
     $planService = app(FamilyPaymentPlanService::class);
     $plan = $planService->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $firstInstallment = $plan->installments()->where('installment_no', 1)->firstOrFail();
@@ -227,7 +227,7 @@ it('does not let a parent change plan after the first installment is paid', func
 
 it('shows the change payment plan button only when no payment has been made and includes interactive styling', function () {
     enableAllSplitCampaign();
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-CHANGE-UI');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-CHANGE-UI');
     $planService = app(FamilyPaymentPlanService::class);
     $planService->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
 
@@ -261,7 +261,7 @@ it('shows the change payment plan button only when no payment has been made and 
 });
 
 it('creates a fresh toyyibpay bill for a new installment attempt so parents can re-choose payment method', function () {
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-FRESH-BILL');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-FRESH-BILL');
     $plan = app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $installment = $plan->installments()->where('installment_no', 1)->firstOrFail();
 
@@ -293,7 +293,7 @@ it('creates a fresh toyyibpay bill for a new installment attempt so parents can 
 });
 
 it('includes optional donation in the installment bill amount and stores separate allocations', function () {
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-DONATION-BILL');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-DONATION-BILL');
     $plan = app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $installment = $plan->installments()->where('installment_no', 1)->firstOrFail();
 
@@ -336,7 +336,7 @@ it('includes optional donation in the installment bill amount and stores separat
 });
 
 it('marks the plan as partial after the first instalment payment succeeds', function () {
-    [$billing] = createParentFamilyBilling('SSP-INSTALL-PARTIAL');
+    [$billing] = createParentFamilyBilling('SCH-INSTALL-PARTIAL');
     $plan = app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $installment = $plan->installments()->where('installment_no', 1)->firstOrFail();
     $transaction = createPendingInstallmentTransaction($installment, 'PBG-INSTALL-001', 'BILLINST001');
@@ -379,7 +379,7 @@ it('marks the plan as partial after the first instalment payment succeeds', func
 });
 
 it('records donation separately from yuran and keeps the yuran balance unchanged after installment payment', function () {
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-DONATION-SETTLE');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-DONATION-SETTLE');
     $plan = app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $installment = $plan->installments()->where('installment_no', 1)->firstOrFail();
 
@@ -449,7 +449,7 @@ it('records donation separately from yuran and keeps the yuran balance unchanged
 });
 
 it('marks the family as paid after the final instalment succeeds', function () {
-    [$billing] = createParentFamilyBilling('SSP-INSTALL-FINAL');
+    [$billing] = createParentFamilyBilling('SCH-INSTALL-FINAL');
     $planService = app(FamilyPaymentPlanService::class);
     $plan = $planService->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
 
@@ -501,7 +501,7 @@ it('marks the family as paid after the final instalment succeeds', function () {
 });
 
 it('does not double count duplicate ToyyibPay callbacks', function () {
-    [$billing] = createParentFamilyBilling('SSP-INSTALL-DUP');
+    [$billing] = createParentFamilyBilling('SCH-INSTALL-DUP');
     $plan = app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $installment = $plan->installments()->where('installment_no', 1)->firstOrFail();
     $transaction = createPendingInstallmentTransaction($installment, 'PBG-INSTALL-003', 'BILLINST003');
@@ -543,7 +543,7 @@ it('does not double count duplicate ToyyibPay callbacks', function () {
 });
 
 it('does not duplicate yuran or donation stats when a donation callback is repeated', function () {
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-DUP-DONATION');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-DUP-DONATION');
     $plan = app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
     $installment = $plan->installments()->where('installment_no', 1)->firstOrFail();
 
@@ -607,7 +607,7 @@ it('does not duplicate yuran or donation stats when a donation callback is repea
 
 it('renders the donation section on unpaid installment cards', function () {
     enableAllSplitCampaign();
-    [$billing, $parent] = createParentFamilyBilling('SSP-INSTALL-DONATION-UI');
+    [$billing, $parent] = createParentFamilyBilling('SCH-INSTALL-DONATION-UI');
     app(FamilyPaymentPlanService::class)->createPlan($billing, FamilyPaymentPlan::PLAN_TWO_TIMES);
 
     $this->actingAs($parent)
@@ -643,9 +643,9 @@ it('calculates leaderboard completion using fully paid families only while count
         return $billing;
     };
 
-    $paidBilling = $makeBilling('SSP-LEADERBOARD-PAID', 'SSP-LB-001', 'lb-paid@example.test', '0120000001');
-    $partialBilling = $makeBilling('SSP-LEADERBOARD-PARTIAL', 'SSP-LB-002', 'lb-partial@example.test', '0120000002');
-    $unpaidBilling = $makeBilling('SSP-LEADERBOARD-UNPAID', 'SSP-LB-003', 'lb-unpaid@example.test', '0120000003');
+    $paidBilling = $makeBilling('SCH-LEADERBOARD-PAID', 'SCH-LB-001', 'lb-paid@example.test', '0120000001');
+    $partialBilling = $makeBilling('SCH-LEADERBOARD-PARTIAL', 'SCH-LB-002', 'lb-partial@example.test', '0120000002');
+    $unpaidBilling = $makeBilling('SCH-LEADERBOARD-UNPAID', 'SCH-LB-003', 'lb-unpaid@example.test', '0120000003');
 
     $planService = app(FamilyPaymentPlanService::class);
 
@@ -682,7 +682,7 @@ it('calculates leaderboard completion using fully paid families only while count
 });
 
 it('keeps the existing full payment flow working', function () {
-    [$billing, $parent] = createParentFamilyBilling('SSP-FULL-COMPAT');
+    [$billing, $parent] = createParentFamilyBilling('SCH-FULL-COMPAT');
 
     $toyyib = Mockery::mock(ToyyibPayService::class);
     $toyyib->shouldReceive('createBill')->once()->andReturn('BILLFULL001');

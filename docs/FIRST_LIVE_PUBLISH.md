@@ -35,6 +35,8 @@ npm run build
 ```
 
 ## 5) Configure environment
+
+Complete [first-school setup](FIRST_SCHOOL_SETUP.md) before enabling public access.
 ```bash
 cp .env.example .env
 php artisan key:generate
@@ -44,7 +46,7 @@ Fill `.env` at minimum:
 - `APP_DEBUG=false`
 - `APP_URL=https://<your-domain>`
 - DB credentials (`DB_*`)
-- ToyyibPay (`TOYYIBPAY_*`)
+- Payment Gateway (adapter semasa menggunakan `TOYYIBPAY_*`; Jogathon menggunakan `JOGATHON_TOYYIBPAY_*`)
 - WhatsApp provider (`WHATSAPP_TAC_*`, `WASENDER_*`)
 - `TEACHER_WHATSAPP_PHONE`
 - `TREASURY_WHATSAPP_PHONE`
@@ -98,7 +100,7 @@ Use standard Laravel Nginx config with:
 - Home page loads (`/`)
 - Parent search works (`/parent/search`)
 - Parent TAC request + verify works
-- Checkout creates ToyyibPay bill
+- Checkout creates Payment Gateway bill
 - Return URL works (`/parent/payments/summary/return?...`)
 - Callback endpoint reachable by gateway (`POST /parent/payments/callback`)
 - Receipt web page opens (`/receipts/{uuid}`)

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -12,15 +13,15 @@ class WhatsAppTacSender
 
     public function sendTac(string $phone, string $code, ?string $familyCode = null): array
     {
-        $familyCodeText = filled($familyCode) ? $familyCode : 'SSP-XXXX';
+        $familyCodeText = filled($familyCode) ? $familyCode : SiteSetting::schoolCode().'-XXXX';
 
         return $this->sendMessage(
             $phone,
-            "SSP PIBG portal TAC : {$code}\n"
+            SiteSetting::portalName()." TAC : {$code}\n"
             ."Requested for family code {$familyCodeText}\n"
             ."-----\n"
             ."Kod ini sah selama 5 minit.\n"
-            .'Source : https://sumbangan-pibg.sripetaling.edu.my/'
+            .'Source : '.url('/')
         );
     }
 

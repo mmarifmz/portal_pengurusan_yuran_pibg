@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="School logo placeholder">
+  <rect width="512" height="512" rx="96" fill="#0f766e"/>
+  <path d="M96 201 256 116l160 85-160 85z" fill="#fff"/>
+  <path d="M149 254v99c35 26 71 39 107 39s72-13 107-39v-99l-107 57z" fill="#ccfbf1"/>
+  <path d="M416 202v116" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="22"/>
+  <circle cx="416" cy="337" r="22" fill="#fff"/>
+</svg>

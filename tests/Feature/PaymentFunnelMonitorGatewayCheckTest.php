@@ -12,7 +12,7 @@ it('shows latest bill code and check gateway button in payment funnel monitor', 
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-CHK1',
+        'family_code' => 'SCH-CHK1',
         'billing_year' => now()->year,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -47,7 +47,7 @@ it('checks gateway without refresh and syncs pending transaction to success', fu
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-CHK2',
+        'family_code' => 'SCH-CHK2',
         'billing_year' => now()->year,
         'fee_amount' => 100,
         'paid_amount' => 0,

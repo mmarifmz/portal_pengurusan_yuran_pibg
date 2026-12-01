@@ -349,7 +349,7 @@ test('teacher can register only own class physical card number and duplicate num
         'campaign_id' => $campaign->id,
         'student_id' => $otherStudent->id,
         'class_name_snapshot' => '4 BESTARI',
-        'physical_card_number' => 'ssp-0008',
+        'physical_card_number' => 'sch-0008',
         'is_eligible' => true,
         'participation_opt_out' => false,
         'withdrawn_at' => null,
@@ -363,18 +363,18 @@ test('teacher can register only own class physical card number and duplicate num
         ->assertDontSee('NAMA KELAS LAIN');
 
     $this->actingAs($classTeacher)->patch(route('system.jogathon.participants.physical-card-number.update', $otherParticipant), [
-        'physical_card_number' => 'ssp-0009',
+        'physical_card_number' => 'sch-0009',
     ])->assertForbidden();
 
     $this->actingAs($classTeacher)->patch(route('system.jogathon.participants.physical-card-number.update', $ownParticipant), [
-        'physical_card_number' => 'SSP 0007',
+        'physical_card_number' => 'SCH 0007',
     ])->assertRedirect();
 
     $this->actingAs($classTeacher)->patch(route('system.jogathon.participants.physical-card-number.update', $ownParticipant), [
-        'physical_card_number' => 'ssp-0008',
+        'physical_card_number' => 'sch-0008',
     ])->assertSessionHasErrors('physical_card_number');
 
-    expect($ownParticipant->fresh()->physical_card_number)->toBe('ssp-0007')
+    expect($ownParticipant->fresh()->physical_card_number)->toBe('sch-0007')
         ->and(JogathonAudit::query()->where('action', 'participant.physical_card_number_registered')->count())->toBe(1);
 });
 
@@ -385,7 +385,7 @@ test('system admin imports minimal jogathon roster from external school api', fu
             'count' => 1,
             'data' => [
                 [
-                    'family_code' => 'SSP-SECRET',
+                    'family_code' => 'SCH-SECRET',
                     'guardian_name' => 'PARENT PRIVATE',
                     'students' => [
                         [
@@ -516,7 +516,7 @@ test('admin login import publish and teacher login card registration simulation'
 
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('Portal Sumbangan PIBG SK Sri Petaling')
+        ->assertSee('Portal Sumbangan PIBG Sekolah')
         ->assertSee('Sumbangan PIBG');
 
     $this->post(route('login.store'), [
@@ -571,15 +571,15 @@ test('admin login import publish and teacher login card registration simulation'
         ->assertSee('6 ALAMANDA');
 
     $this->patch(route('system.jogathon.participants.physical-card-number.update', $participant), [
-        'physical_card_number' => 'SSP 0101',
+        'physical_card_number' => 'SCH 0101',
     ])->assertRedirect();
 
     $participant->refresh();
-    expect($participant->physical_card_number)->toBe('ssp-0101');
+    expect($participant->physical_card_number)->toBe('sch-0101');
 
     $this->get(route('teacher.jogathon.cards.index'))
         ->assertOk()
-        ->assertSee('/ssp-0101');
+        ->assertSee('/sch-0101');
 
     $this->post(route('logout'))->assertRedirect('/');
 
@@ -594,10 +594,10 @@ test('admin login import publish and teacher login card registration simulation'
         ->assertDontSee('MURID SIMULASI ADMIN TEACHER');
 
     $this->patch(route('system.jogathon.participants.physical-card-number.update', $participant), [
-        'physical_card_number' => 'ssp-0102',
+        'physical_card_number' => 'sch-0102',
     ])->assertForbidden();
 
-    $this->get(route('jogathon.public.card.show', 'ssp-0101'))->assertOk();
+    $this->get(route('jogathon.public.card.show', 'sch-0101'))->assertOk();
 });
 
 test('physical card collection cannot be entered for inactive participant states', function (array $participantState) {
