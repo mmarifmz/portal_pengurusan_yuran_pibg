@@ -321,6 +321,110 @@ it('redirects parent to the selected checkout after valid tac verification', fun
     $this->assertAuthenticated();
 });
 
+it('keeps the verified parent account when a family contact email belongs to another user', function () {
+    $parent = User::factory()->create(['role' => 'parent', 'phone' => '0135550001']);
+    $otherGuardian = User::factory()->create(['role' => 'parent', 'phone' => '0135550002']);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-EMAIL', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    Student::query()->create([
+        'student_no' => 'SCH-EMAIL-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Email Conflict Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Other Guardian', 'parent_phone' => $parent->phone,
+        'parent_email' => $otherGuardian->email,
+    ]);
+
+    $this->post(route('parent.login.request'), ['phone' => $parent->phone])
+        ->assertRedirect(route('parent.login.verify.form'));
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticatedAs($parent);
+    expect($otherGuardian->fresh()->phone)->toBe('0135550002');
+});
+
+it('does not grant an existing email contact parent access before a new phone verifies', function () {
+    $emailContact = User::factory()->create(['role' => 'teacher', 'phone' => null]);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-PENDING', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    $student = Student::query()->create([
+        'student_no' => 'SCH-PENDING-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Pending Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Email Contact', 'parent_phone' => null,
+        'parent_email' => $emailContact->email,
+    ]);
+
+    $this->post(route('parent.login.request'), [
+        'phone' => '0135550004', 'family_billing_id' => $billing->id,
+    ])->assertRedirect(route('parent.login.verify.form'));
+    $this->assertGuest();
+    expect($emailContact->fresh()->hasRole('parent'))->toBeFalse();
+    expect($student->fresh()->parent_phone)->toBeNull();
+    $this->assertDatabaseCount('parent_student_links', 0);
+    $this->assertDatabaseCount('family_billing_phones', 0);
+
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticated();
+    expect(auth()->user()->phone)->toBe('0135550004');
+    expect($emailContact->fresh()->hasRole('parent'))->toBeFalse();
+});
+
+it('adds a parent role to an existing staff phone only after TAC verification', function () {
+    $staff = User::factory()->create(['role' => 'teacher', 'phone' => '0135550005']);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-STAFF', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    Student::query()->create([
+        'student_no' => 'SCH-STAFF-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Staff Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Staff Parent', 'parent_phone' => $staff->phone,
+    ]);
+
+    $this->post(route('parent.login.request'), [
+        'phone' => $staff->phone, 'family_billing_id' => $billing->id,
+    ])->assertRedirect(route('parent.login.verify.form'));
+    $this->assertGuest();
+    expect($staff->fresh()->hasRole('parent'))->toBeFalse();
+
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticatedAs($staff);
+    expect($staff->fresh()->hasRole('parent'))->toBeTrue();
+    expect($staff->fresh()->hasRole('teacher'))->toBeTrue();
+});
+
+it('allows a verified student contact to log in when family phone slots are full', function () {
+    $parent = User::factory()->create(['role' => 'parent', 'phone' => '0135550003']);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-FULL', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    Student::query()->create([
+        'student_no' => 'SCH-FULL-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Full Slots Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Verified Parent', 'parent_phone' => $parent->phone,
+    ]);
+    foreach (range(1, 5) as $number) {
+        FamilyBillingPhone::query()->create([
+            'family_billing_id' => $billing->id,
+            'phone' => '012888000'.$number,
+            'normalized_phone' => '6012888000'.$number,
+        ]);
+    }
+
+    $this->post(route('parent.login.request'), [
+        'phone' => $parent->phone, 'family_billing_id' => $billing->id,
+    ])->assertRedirect(route('parent.login.verify.form'));
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticatedAs($parent);
+    $this->assertDatabaseCount('family_billing_phones', 5);
+});
+
 it('allows TAC request when phone is registered in family phone list', function () {
     $billing = FamilyBilling::query()->create([
         'family_code' => 'SCH-F900',

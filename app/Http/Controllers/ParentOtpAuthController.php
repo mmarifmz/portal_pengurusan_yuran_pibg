@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ParentOtpAuthController extends Controller
@@ -88,7 +89,15 @@ class ParentOtpAuthController extends Controller
         }
 
         if (! $parent && $selectedBilling) {
-            $parent = $this->parentAccountService->resolveOrCreateForFamily($phone, $selectedBilling, linkFamily: false);
+            $parent = User::query()->where('phone', $phone)->first()
+                ?? User::query()->create([
+                    'name' => 'Parent',
+                    'email' => 'parent-'.Str::lower((string) Str::ulid()).'@placeholder.local',
+                    'phone' => $phone,
+                    'role' => 'parent',
+                    'password' => Str::random(40),
+                    'is_active' => true,
+                ]);
         }
 
         if (! $parent) {
@@ -294,7 +303,7 @@ class ParentOtpAuthController extends Controller
         $user = User::query()
             ->find($otp->user_id);
 
-        if (! $user || ! $user->hasRole('parent')) {
+        if (! $user) {
             $this->parentAccessLogService->log($request, 'failed_access', [
                 'phone' => $phone,
                 'login_method' => 'otp',
@@ -320,15 +329,23 @@ class ParentOtpAuthController extends Controller
         }
 
         $intendedCheckoutId = (int) $request->session()->get('parent_login_intended_checkout', 0);
+        if (! $user->hasRole('parent')) {
+            if ($intendedCheckoutId <= 0 || $user->phone !== $phone) {
+                return back()->withErrors(['pin' => 'Unable to authenticate this parent account.']);
+            }
+
+            $user->assignRole('parent');
+        }
+
         if ($intendedCheckoutId > 0) {
             $billing = FamilyBilling::query()->find($intendedCheckoutId);
 
             if ($billing && ! $user->isParentTester()) {
-                if (! $billing->registerPhone($phone)) {
+                if (! $this->phoneCanAccessFamilyBilling($phone, $billing) && ! $billing->registerPhone($phone)) {
                     return back()->withErrors(['pin' => $this->familyBillingPhoneLimitMessage()]);
                 }
 
-                $user = $this->registerParentForFamily($phone, $billing);
+                $this->parentAccountService->linkVerifiedParentToFamily($user, $billing);
             }
         }
 
@@ -551,8 +568,7 @@ class ParentOtpAuthController extends Controller
 
     private function isParentAccessDisabled(User $user): bool
     {
-        return $user->hasRole('parent')
-            && $user->is_active !== null
+        return $user->is_active !== null
             && (bool) $user->is_active === false;
     }
 
