@@ -13,7 +13,8 @@ test('school enquiry CTAs lead to the private intake guidance', () => {
     const anchors = [...page.matchAll(/href="#hubungi"/g)];
     assert.equal(anchors.length, 2);
     assert.match(page, /<section[^>]+id="hubungi"/);
-    assert.match(page, /https:\/\/avanteintel\.com\/inquiry\?type=general&amp;source=pibg/);
+    assert.match(page, /href="https:\/\/avanteintel\.com\/inquiry"/);
+    assert.doesNotMatch(page, /https:\/\/avanteintel\.com\/inquiry\?/);
     assert.match(page, /Jangan sertakan nama atau data murid, resit, butiran transaksi/);
 });
 
