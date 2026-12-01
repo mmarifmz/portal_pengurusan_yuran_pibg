@@ -56,5 +56,8 @@ jobs:
       - name: Build Assets
         run: npm run build
 
+      - name: Check public enquiry route
+        run: npm run test:site
+
       - name: Run Tests
         run: ./vendor/bin/pest
