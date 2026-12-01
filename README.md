@@ -4,6 +4,14 @@ Portal boleh guna semula untuk semakan murid dan sumbangan PIBG tahunan mengikut
 
 > Inventori ini menerangkan fungsi dalam kod. Konfigurasi, data dan identiti setiap sekolah mesti disediakan sebelum penggunaan. Jangan komit fail .env, data murid/penjaga atau bukti bayaran sebenar.
 
+## Pertanyaan sekolah dari halaman GitHub Pages
+
+Halaman [pengenalan portal](docs/index.html) membawa pertanyaan sekolah ke borang peribadi Avante Intelligence di `https://avanteintel.com/inquiry?type=general&source=pibg`. Pengunjung mengisi nama, organisasi/sekolah, e-mel, tajuk dan mesej di domain Avante; halaman GitHub Pages tidak menerima, menyimpan atau menghantar butiran tersebut. Minta pengunjung menyebut “Portal Sumbangan PIBG” dalam tajuk dan mengelakkan data murid, resit dan transaksi. Borang Avante sedia ada menghasilkan tiket yang dapat dilihat di `/admin/inquiry-tickets`, dengan token CSRF, cabaran sesi, honeypot, had kadar dan penapisan spam. Pengesahan kejayaan serta nombor tiket diberikan oleh Avante selepas penghantaran.
+
+Parameter `source=pibg` dalam URL ialah penanda statik, bukan medan sumber yang disahkan oleh backend. Pada masa ini Avante mengabaikan parameter itu semasa praisi borang; `source_url` tiket mengambil Referer pada POST dan mungkin memaparkan URL bertanda itu jika pelayar menghantarnya. Atribusi yang boleh dipercayai dan borang khusus sekolah memerlukan perubahan di repositori Avante untuk menerima, mengesahkan dan menyimpan penanda sumber serta memaparkan medan/prapilihan berkaitan. Jangan bina borang POST lintas domain dari GitHub Pages tanpa kontrak intake yang menyokong CSRF/CORS dan perlindungan spam.
+
+Semak perubahan halaman dengan `npm run test:site`. Ujian ini menggunakan fail statik dan tidak menghantar pertanyaan atau mencipta tiket.
+
 ## Kandungan
 
 - [Asas bil dan status](#asas-bil-dan-status)
