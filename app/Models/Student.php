@@ -42,6 +42,8 @@ class Student extends Model
 
     public const STATUS_GRADUATED_YEAR_6 = 'graduated_year_6';
 
+    public const STATUS_LEAVER = 'leaver';
+
     public const STATUS_STOPPED = 'stopped';
 
     public const STATUS_DUPLICATE = 'duplicate';
@@ -141,6 +143,7 @@ class Student extends Model
             self::STATUS_ACTIVE => 'Aktif',
             self::STATUS_TRANSFERRED => 'Telah Berpindah',
             self::STATUS_GRADUATED_YEAR_6 => 'Tamat Tahun 6',
+            self::STATUS_LEAVER => 'Bekas murid',
             self::STATUS_STOPPED => 'Berhenti Sekolah',
             self::STATUS_DUPLICATE => 'Duplicate Record',
         ];
