@@ -37,6 +37,7 @@ use App\Http\Controllers\TeacherClassProgressController;
 use App\Http\Controllers\TeacherContributionLeaderboardController;
 use App\Http\Controllers\TeacherFamilyLoginMonitorController;
 use App\Http\Controllers\TeacherFinanceAccountingController;
+use App\Http\Controllers\TeacherHistoricalPaymentController;
 use App\Http\Controllers\TeacherPaymentNotificationAdminController;
 use App\Http\Controllers\TeacherReconciliationController;
 use App\Http\Controllers\TeacherRecordsController;
@@ -490,6 +491,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/teacher/reconcile/apply', [TeacherReconciliationController::class, 'apply'])
         ->middleware('role:system_admin')
         ->name('teacher.reconcile.apply');
+    Route::post('/teacher/reconcile/history/preview', [TeacherHistoricalPaymentController::class, 'preview'])
+        ->middleware('role:system_admin')
+        ->name('teacher.reconcile.history.preview');
+    Route::post('/teacher/reconcile/history/apply', [TeacherHistoricalPaymentController::class, 'apply'])
+        ->middleware('role:system_admin')
+        ->name('teacher.reconcile.history.apply');
     Route::get('/system/backups', [TeacherReconciliationController::class, 'backupIndex'])
         ->middleware('role:system_admin')
         ->name('system.backups.index');
