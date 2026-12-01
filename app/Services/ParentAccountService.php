@@ -17,8 +17,7 @@ class ParentAccountService
 {
     public function __construct(
         private readonly TeacherRoleAssignmentService $teacherRoleAssignmentService
-    ) {
-    }
+    ) {}
 
     public function resolveOrCreateForFamily(string $phone, FamilyBilling $familyBilling, ?User $actor = null): User
     {
@@ -92,50 +91,73 @@ class ParentAccountService
 
             $parent->assignRole('parent');
 
-            if (! $familyBilling->hasRegisteredPhone($sanitizedPhone)) {
-                $familyBilling->registerPhone($sanitizedPhone);
-            }
-
-            Student::query()
-                ->where('family_code', $familyBilling->family_code)
-                ->where(function ($query) {
-                    $query->whereNull('parent_phone')->orWhere('parent_phone', '');
-                })
-                ->update([
-                    'parent_phone' => $sanitizedPhone,
-                ]);
-
-            $studentIds = $familyStudents->pluck('id')->filter()->map(fn ($id): int => (int) $id)->all();
-            if ($studentIds !== [] && $this->parentStudentLinksTableAvailable()) {
-                $now = now();
-                $existingIds = ParentStudentLink::query()
-                    ->where('user_id', $parent->id)
-                    ->whereIn('student_id', $studentIds)
-                    ->pluck('student_id')
-                    ->map(fn ($id): int => (int) $id)
-                    ->all();
-
-                $rows = collect($studentIds)
-                    ->reject(fn (int $studentId): bool => in_array($studentId, $existingIds, true))
-                    ->map(fn (int $studentId): array => [
-                        'user_id' => $parent->id,
-                        'student_id' => $studentId,
-                        'relationship_type' => 'guardian',
-                        'notes' => null,
-                        'linked_by_user_id' => $actor?->id,
-                        'linked_at' => $now,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ])
-                    ->all();
-
-                if ($rows !== []) {
-                    ParentStudentLink::query()->insert($rows);
-                }
-            }
+            $this->linkParentToFamily($parent, $familyBilling, $familyStudents, $sanitizedPhone, $actor);
         });
 
         return $parent->fresh(['roles']);
+    }
+
+    public function linkVerifiedParentToFamily(User $parent, FamilyBilling $familyBilling): void
+    {
+        DB::transaction(function () use ($parent, $familyBilling): void {
+            $familyStudents = Student::query()
+                ->where('family_code', $familyBilling->family_code)
+                ->get();
+
+            $this->linkParentToFamily(
+                $parent,
+                $familyBilling,
+                $familyStudents,
+                ParentPhone::sanitizeInput((string) $parent->phone),
+                null
+            );
+        });
+    }
+
+    /** @param Collection<int, Student> $familyStudents */
+    private function linkParentToFamily(User $parent, FamilyBilling $familyBilling, Collection $familyStudents, string $phone, ?User $actor): void
+    {
+        if (! $familyBilling->hasRegisteredPhone($phone)) {
+            $familyBilling->registerPhone($phone);
+        }
+
+        Student::query()
+            ->where('family_code', $familyBilling->family_code)
+            ->where(function ($query) {
+                $query->whereNull('parent_phone')->orWhere('parent_phone', '');
+            })
+            ->update(['parent_phone' => $phone]);
+
+        $studentIds = $familyStudents->pluck('id')->filter()->map(fn ($id): int => (int) $id)->all();
+        if ($studentIds === [] || ! $this->parentStudentLinksTableAvailable()) {
+            return;
+        }
+
+        $now = now();
+        $existingIds = ParentStudentLink::query()
+            ->where('user_id', $parent->id)
+            ->whereIn('student_id', $studentIds)
+            ->pluck('student_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
+        $rows = collect($studentIds)
+            ->reject(fn (int $studentId): bool => in_array($studentId, $existingIds, true))
+            ->map(fn (int $studentId): array => [
+                'user_id' => $parent->id,
+                'student_id' => $studentId,
+                'relationship_type' => 'guardian',
+                'notes' => null,
+                'linked_by_user_id' => $actor?->id,
+                'linked_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ])
+            ->all();
+
+        if ($rows !== []) {
+            ParentStudentLink::query()->insert($rows);
+        }
     }
 
     /**

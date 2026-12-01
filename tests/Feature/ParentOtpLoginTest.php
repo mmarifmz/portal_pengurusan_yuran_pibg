@@ -6,6 +6,10 @@ use App\Models\ParentLoginAudit;
 use App\Models\ParentLoginOtp;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 it('sends tac for valid parent phone and stores hashed otp', function () {
     User::factory()->create([
@@ -57,7 +61,7 @@ it('logs parent in using valid tac', function () {
         'pin' => $pin,
     ]);
 
-    $verifyResponse->assertRedirect(route('parent.search')); 
+    $verifyResponse->assertRedirect(route('parent.search'));
     $verifyResponse->assertSessionHas('parent_child_selection_completed', false);
 
     $this->assertAuthenticated();
@@ -120,7 +124,10 @@ it('allows tac resend after cooldown and invalidates previous active tac', funct
         ->count())->toBe(1);
 });
 
-it('skips tac and logs parent in directly after first successful activation', function () {
+it('requires a new TAC regardless of a previous login audit', function (?string $action, ?string $method) {
+    Http::fake();
+    Mail::fake();
+
     $parent = User::factory()->create([
         'role' => 'parent',
         'phone' => '0133434086',
@@ -132,6 +139,8 @@ it('skips tac and logs parent in directly after first successful activation', fu
         'user_id' => $parent->id,
         'phone' => '0133434086',
         'normalized_phone' => '60133434086',
+        'action_type' => $action,
+        'login_method' => $method,
         'logged_in_at' => now(),
     ]);
 
@@ -139,10 +148,59 @@ it('skips tac and logs parent in directly after first successful activation', fu
         'phone' => '0133434086',
     ]);
 
-    $response->assertRedirect(route('parent.search'));
-    $response->assertSessionHas('status');
-    $this->assertAuthenticatedAs($parent);
-    $this->assertDatabaseCount('parent_login_otps', 0);
+    $response->assertRedirect(route('parent.login.verify.form'));
+    $response->assertSessionHas('parent_otp_debug_code');
+    $this->assertGuest();
+    $this->assertDatabaseHas('parent_login_otps', [
+        'user_id' => $parent->id,
+        'phone' => '0133434086',
+        'used_at' => null,
+    ]);
+    Http::assertNothingSent();
+})->with([
+    'prior verified TAC login' => ['login', 'otp'],
+    'prior invite login' => ['login', 'invite'],
+]);
+
+it('requires TAC with a historical null-action audit row', function () {
+    Schema::table('parent_login_audits', function (Blueprint $table): void {
+        $table->string('action_type', 60)->nullable()->change();
+    });
+
+    $parent = User::factory()->create(['role' => 'parent', 'phone' => '0133434089']);
+    ParentLoginAudit::query()->create([
+        'user_id' => $parent->id,
+        'phone' => $parent->phone,
+        'normalized_phone' => '60133434089',
+        'action_type' => null,
+        'logged_in_at' => now(),
+    ]);
+
+    $this->post(route('parent.login.request'), ['phone' => $parent->phone])
+        ->assertRedirect(route('parent.login.verify.form'));
+    $this->assertGuest();
+    $this->assertDatabaseHas('parent_login_otps', ['user_id' => $parent->id, 'used_at' => null]);
+});
+
+it('requires TAC after an access reset even with later login history', function () {
+    $parent = User::factory()->create([
+        'role' => 'parent',
+        'phone' => '0133434087',
+        'parent_access_reset_at' => now()->subHour(),
+    ]);
+    ParentLoginAudit::query()->create([
+        'user_id' => $parent->id,
+        'phone' => $parent->phone,
+        'normalized_phone' => '60133434087',
+        'action_type' => 'login',
+        'login_method' => 'otp',
+        'logged_in_at' => now(),
+    ]);
+
+    $this->post(route('parent.login.request'), ['phone' => $parent->phone])
+        ->assertRedirect(route('parent.login.verify.form'));
+    $this->assertGuest();
+    $this->assertDatabaseHas('parent_login_otps', ['user_id' => $parent->id, 'used_at' => null]);
 });
 
 it('blocks login when parent account is disabled even before sending tac', function () {
@@ -159,6 +217,32 @@ it('blocks login when parent account is disabled even before sending tac', funct
 
     $response->assertRedirect(route('parent.login.form'));
     $response->assertSessionHasErrors(['phone']);
+    $this->assertGuest();
+    $this->assertDatabaseCount('parent_login_otps', 0);
+});
+
+it('requires TAC for a dual role parent and restores staff access only after verification', function () {
+    $parent = User::factory()->create(['role' => 'parent', 'phone' => '0133434088']);
+    $parent->assignRole('teacher');
+    ParentLoginAudit::query()->create([
+        'user_id' => $parent->id,
+        'phone' => $parent->phone,
+        'normalized_phone' => '60133434088',
+        'action_type' => 'login',
+        'login_method' => 'invite',
+        'logged_in_at' => now(),
+    ]);
+
+    $this->post(route('parent.login.request'), ['phone' => $parent->phone])
+        ->assertRedirect(route('parent.login.verify.form'));
+    $this->assertGuest();
+
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($parent);
+    expect($parent->fresh()->hasRole('teacher'))->toBeTrue();
+
+    $this->post(route('logout'))->assertRedirect('/');
     $this->assertGuest();
 });
 
@@ -195,6 +279,11 @@ it('stores intended checkout when tac is requested from bayar yuran flow', funct
         'family_code' => 'SCH-F712',
         'parent_phone' => '0123456789',
     ]);
+    $this->assertDatabaseMissing('family_billing_phones', [
+        'family_billing_id' => $billing->id,
+        'normalized_phone' => '60123456789',
+    ]);
+    $this->assertDatabaseCount('parent_student_links', 0);
 });
 
 it('redirects parent to the selected checkout after valid tac verification', function () {
@@ -232,6 +321,109 @@ it('redirects parent to the selected checkout after valid tac verification', fun
     $this->assertAuthenticated();
 });
 
+it('keeps the verified parent account when a family contact email belongs to another user', function () {
+    $parent = User::factory()->create(['role' => 'parent', 'phone' => '0135550001']);
+    $otherGuardian = User::factory()->create(['role' => 'parent', 'phone' => '0135550002']);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-EMAIL', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    Student::query()->create([
+        'student_no' => 'SCH-EMAIL-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Email Conflict Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Other Guardian', 'parent_phone' => $parent->phone,
+        'parent_email' => $otherGuardian->email,
+    ]);
+
+    $this->post(route('parent.login.request'), ['phone' => $parent->phone])
+        ->assertRedirect(route('parent.login.verify.form'));
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticatedAs($parent);
+    expect($otherGuardian->fresh()->phone)->toBe('0135550002');
+});
+
+it('does not grant an existing email contact parent access before a new phone verifies', function () {
+    $emailContact = User::factory()->create(['role' => 'teacher', 'phone' => null]);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-PENDING', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    $student = Student::query()->create([
+        'student_no' => 'SCH-PENDING-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Pending Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Email Contact', 'parent_phone' => null,
+        'parent_email' => $emailContact->email,
+    ]);
+
+    $this->post(route('parent.login.request'), [
+        'phone' => '0135550004', 'family_billing_id' => $billing->id,
+    ])->assertRedirect(route('parent.login.verify.form'));
+    $this->assertGuest();
+    expect($emailContact->fresh()->hasRole('parent'))->toBeFalse();
+    expect($student->fresh()->parent_phone)->toBeNull();
+    $this->assertDatabaseCount('parent_student_links', 0);
+    $this->assertDatabaseCount('family_billing_phones', 0);
+
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticated();
+    expect(auth()->user()->phone)->toBe('0135550004');
+    expect($emailContact->fresh()->hasRole('parent'))->toBeFalse();
+});
+
+it('adds a parent role to an existing staff phone only after TAC verification', function () {
+    $staff = User::factory()->create(['role' => 'teacher', 'phone' => '0135550005']);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-STAFF', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    Student::query()->create([
+        'student_no' => 'SCH-STAFF-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Staff Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Staff Parent', 'parent_phone' => $staff->phone,
+    ]);
+
+    $this->post(route('parent.login.request'), [
+        'phone' => $staff->phone, 'family_billing_id' => $billing->id,
+    ])->assertRedirect(route('parent.login.verify.form'));
+    $this->assertGuest();
+    expect($staff->fresh()->hasRole('parent'))->toBeFalse();
+
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticatedAs($staff);
+    expect($staff->fresh()->hasRole('parent'))->toBeTrue();
+    expect($staff->fresh()->hasRole('teacher'))->toBeTrue();
+});
+
+it('allows a verified student contact to log in when family phone slots are full', function () {
+    $parent = User::factory()->create(['role' => 'parent', 'phone' => '0135550003']);
+    $billing = FamilyBilling::query()->create([
+        'family_code' => 'SCH-FULL', 'billing_year' => 2026, 'fee_amount' => 100,
+        'paid_amount' => 0, 'status' => 'unpaid',
+    ]);
+    Student::query()->create([
+        'student_no' => 'SCH-FULL-1', 'family_code' => $billing->family_code,
+        'full_name' => 'Full Slots Child', 'class_name' => '1 Amanah',
+        'parent_name' => 'Verified Parent', 'parent_phone' => $parent->phone,
+    ]);
+    foreach (range(1, 5) as $number) {
+        FamilyBillingPhone::query()->create([
+            'family_billing_id' => $billing->id,
+            'phone' => '012888000'.$number,
+            'normalized_phone' => '6012888000'.$number,
+        ]);
+    }
+
+    $this->post(route('parent.login.request'), [
+        'phone' => $parent->phone, 'family_billing_id' => $billing->id,
+    ])->assertRedirect(route('parent.login.verify.form'));
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
+    $this->assertAuthenticatedAs($parent);
+    $this->assertDatabaseCount('family_billing_phones', 5);
+});
 
 it('allows TAC request when phone is registered in family phone list', function () {
     $billing = FamilyBilling::query()->create([
@@ -269,7 +461,7 @@ it('allows TAC request when phone is registered in family phone list', function 
     ]);
 });
 
-it('allows adding fifth phone for a paid family via reset flow', function () {
+it('adds fifth phone for a paid family only after TAC verification', function () {
     $billing = FamilyBilling::query()->create([
         'family_code' => 'SCH-F901',
         'billing_year' => 2026,
@@ -302,6 +494,14 @@ it('allows adding fifth phone for a paid family via reset flow', function () {
     ]);
 
     $response->assertRedirect(route('parent.login.verify.form'));
+
+    $this->assertDatabaseMissing('family_billing_phones', [
+        'family_billing_id' => $billing->id,
+        'normalized_phone' => '60139998888',
+    ]);
+
+    $this->post(route('parent.login.verify.submit'), ['pin' => session('parent_otp_debug_code')])
+        ->assertRedirect(route('parent.payments.checkout', $billing));
 
     $this->assertDatabaseHas('family_billing_phones', [
         'family_billing_id' => $billing->id,
