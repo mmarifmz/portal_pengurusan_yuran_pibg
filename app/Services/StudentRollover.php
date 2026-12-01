@@ -120,6 +120,9 @@ class StudentRollover
             if ($outcome === 'active' && ($newGrade < 1 || $newGrade > 6)) {
                 $errors[] = "Invalid Darjah for {$no}.";
             }
+            if ($outcome === Student::STATUS_GRADUATED_YEAR_6 && $grade !== 6) {
+                $errors[] = "{$no} cannot graduate from a class below Darjah 6.";
+            }
             if (! $student && ($outcome !== 'active' || $newGrade !== 1)) {
                 $errors[] = "Unmatched {$no}: only new Darjah 1 intake can be created; resolve any renamed identifier manually.";
             }
