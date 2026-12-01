@@ -106,7 +106,7 @@
                         @csrf
                         <input type="hidden" name="billing_year" value="{{ $billingYear }}">
                         <button type="submit" class="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700">
-                            Setup/Sync RM100 Family Billing
+                            Setup/Sync Family Billing
                         </button>
                     </form>
                 @endcan
@@ -147,7 +147,7 @@
                             type="search"
                             name="family_code"
                             value="{{ $familyCodeQuery }}"
-                            placeholder="Contoh: SSP-0001"
+                            placeholder="Contoh: {{ \App\Models\SiteSetting::schoolCode() }}-0001"
                             class="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                         />
                     </label>
@@ -423,7 +423,7 @@
                                     <td class="px-5 py-4 text-sm text-zinc-600">
                                         @php
                                             $parentDisplayName = (string) ($student->resolved_parent_name ?: 'No parent on file');
-                                            $needsParentProfileUpdate = preg_match('/^parent\s+ssp-/i', $parentDisplayName) === 1;
+                                            $needsParentProfileUpdate = preg_match('/^parent\s+'.preg_quote(strtolower(\App\Models\SiteSetting::schoolCode()), '/').'-/i', $parentDisplayName) === 1;
                                         @endphp
                                         <p>{{ $parentDisplayName }}</p>
                                         <p class="text-xs text-zinc-400">{{ $student->parent_phone ?: '-' }}</p>

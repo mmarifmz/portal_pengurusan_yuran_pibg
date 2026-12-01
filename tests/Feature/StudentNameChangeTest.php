@@ -20,7 +20,7 @@ it('allows community admin to update a student name with an audit record and kee
     $billingYear = (int) now()->year;
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-NAME-001',
+        'family_code' => 'SCH-NAME-001',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -39,7 +39,7 @@ it('allows community admin to update a student name with an audit record and kee
 
     $student = Student::query()->create([
         'student_no' => 'NAME-001',
-        'family_code' => 'SSP-NAME-001',
+        'family_code' => 'SCH-NAME-001',
         'full_name' => 'Nur Old Name',
         'class_name' => '3 Angsana',
         'billing_year' => $billingYear,
@@ -51,7 +51,7 @@ it('allows community admin to update a student name with an audit record and kee
         'reason' => 'Pembetulan ejaan nama dalam rekod sekolah.',
     ]);
 
-    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-NAME-001']).'#student-info-'.$student->id);
+    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-NAME-001']).'#student-info-'.$student->id);
 
     $student->refresh();
 
@@ -68,7 +68,7 @@ it('allows community admin to update a student name with an audit record and kee
     ]);
 
     $this->actingAs($admin)
-        ->get(route('teacher.records.family', ['familyCode' => 'SSP-NAME-001']))
+        ->get(route('teacher.records.family', ['familyCode' => 'SCH-NAME-001']))
         ->assertOk()
         ->assertSee('Maklumat Murid')
         ->assertSee('History Perubahan Nama')
@@ -91,7 +91,7 @@ it('allows teacher admin to update a student name', function () {
 
     $student = Student::query()->create([
         'student_no' => 'NAME-002',
-        'family_code' => 'SSP-NAME-002',
+        'family_code' => 'SCH-NAME-002',
         'full_name' => 'Teacher Admin Old',
         'class_name' => '4 Angsana',
         'billing_year' => (int) now()->year,
@@ -103,7 +103,7 @@ it('allows teacher admin to update a student name', function () {
             'full_name' => 'Teacher Admin New',
             'reason' => 'Nama disahkan oleh pejabat sekolah.',
         ])
-        ->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-NAME-002']).'#student-info-'.$student->id);
+        ->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-NAME-002']).'#student-info-'.$student->id);
 
     expect($student->refresh()->getRawOriginal('full_name'))->toBe('TEACHER ADMIN NEW');
 });
@@ -116,7 +116,7 @@ it('requires valid student name and change reason before saving', function () {
 
     $student = Student::query()->create([
         'student_no' => 'NAME-003',
-        'family_code' => 'SSP-NAME-003',
+        'family_code' => 'SCH-NAME-003',
         'full_name' => 'Validation Old',
         'class_name' => '5 Angsana',
         'billing_year' => (int) now()->year,
@@ -124,13 +124,13 @@ it('requires valid student name and change reason before saving', function () {
     ]);
 
     $this->actingAs($admin)
-        ->from(route('teacher.records.family', ['familyCode' => 'SSP-NAME-003']))
+        ->from(route('teacher.records.family', ['familyCode' => 'SCH-NAME-003']))
         ->patch(route('teacher.records.students.name.update', $student), [
             'student_id' => $student->id,
             'full_name' => 'Al',
             'reason' => '',
         ])
-        ->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-NAME-003']))
+        ->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-NAME-003']))
         ->assertSessionHasErrors(['full_name', 'reason']);
 
     $this->assertDatabaseMissing('student_name_changes', [
@@ -148,7 +148,7 @@ it('forbids regular teacher from updating a student name', function () {
 
     $student = Student::query()->create([
         'student_no' => 'NAME-004',
-        'family_code' => 'SSP-NAME-004',
+        'family_code' => 'SCH-NAME-004',
         'full_name' => 'Teacher Cannot Rename',
         'class_name' => '6 Angsana',
         'billing_year' => (int) now()->year,

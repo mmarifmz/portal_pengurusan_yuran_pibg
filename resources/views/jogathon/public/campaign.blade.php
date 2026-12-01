@@ -1,8 +1,8 @@
 @php
     use App\Support\JogathonAmount;
 
-    $title = 'Larian Sihat Jogathon 2026 | SK Sri Petaling';
-    $metaDescription = 'Kad kutipan digital Larian Sihat Jogathon SK Sri Petaling 2026 untuk sasaran kutipan RM150,000.';
+    $title = $campaign->name.' | '.\App\Models\SiteSetting::schoolName();
+    $metaDescription = $campaign->description ?: 'Kad kutipan digital '.$campaign->name.' untuk '.\App\Models\SiteSetting::schoolName().'.';
     $directoryCount = $classDirectory->flatten(1)->count();
 @endphp
 
@@ -15,19 +15,15 @@
                 <div class="overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 text-white">
                     <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:py-16">
                         <div>
-                            <p class="mb-3 inline-flex rounded-full bg-lime-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[.16em] text-emerald-950">Kad kutipan digital • Jogathon SKSP 2026</p>
-                            <h1 class="max-w-3xl text-4xl font-black leading-tight sm:text-5xl">Larian Sihat Jogathon 2026</h1>
-                            <p class="mt-3 text-xl font-extrabold text-lime-100 sm:text-2xl">Bersama Melangkah, Bersama Membina</p>
-                            <p class="mt-4 max-w-2xl text-base leading-7 text-emerald-50 sm:text-lg">{{ $campaign->description ?: 'Sumbangan digital untuk membantu penyelenggaraan, menaik taraf prasarana sekolah dan menambah tabung kebajikan pelajar SK Sri Petaling.' }}</p>
-                            <dl class="mt-6 grid max-w-2xl gap-3 text-sm sm:grid-cols-3">
-                                <div class="rounded-2xl bg-white/12 p-4 ring-1 ring-white/20"><dt class="text-xs font-bold uppercase tracking-[.12em] text-lime-100">Tarikh</dt><dd class="mt-1 font-black">24 Okt 2026</dd></div>
-                                <div class="rounded-2xl bg-white/12 p-4 ring-1 ring-white/20"><dt class="text-xs font-bold uppercase tracking-[.12em] text-lime-100">Masa</dt><dd class="mt-1 font-black">7.00 pagi</dd></div>
-                                <div class="rounded-2xl bg-white/12 p-4 ring-1 ring-white/20"><dt class="text-xs font-bold uppercase tracking-[.12em] text-lime-100">Tempat</dt><dd class="mt-1 font-black">Padang SKSP</dd></div>
-                            </dl>
+                            <p class="mb-3 inline-flex rounded-full bg-lime-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[.16em] text-emerald-950">Kad kutipan digital • {{ \App\Models\SiteSetting::schoolName() }}</p>
+                            <h1 class="max-w-3xl text-4xl font-black leading-tight sm:text-5xl">{{ $campaign->name }}</h1>
+                            <p class="mt-4 max-w-2xl text-base leading-7 text-emerald-50 sm:text-lg">{{ $campaign->description ?: 'Sumbangan digital untuk membantu penyelenggaraan, menaik taraf prasarana sekolah dan menambah tabung kebajikan pelajar '.\App\Models\SiteSetting::schoolName().'.' }}</p>
+                            @if ($campaign->starts_at || $campaign->ends_at)
+                                <p class="mt-6 text-sm font-semibold">Tempoh: {{ $campaign->starts_at?->format('d M Y') ?? 'Belum ditetapkan' }} – {{ $campaign->ends_at?->format('d M Y') ?? 'Belum ditetapkan' }}</p>
+                            @endif
                             <div class="mt-5 flex flex-wrap gap-3 text-sm font-bold">
                                 <span class="rounded-full bg-white/12 px-4 py-2 ring-1 ring-white/20">Sasaran sekolah: {{ JogathonAmount::ringgit($summary['target_amount_sen']) }}</span>
-                                <span class="rounded-full bg-white/12 px-4 py-2 ring-1 ring-white/20">Kutipan: 5 Ogos - 24 Oktober 2026</span>
-                                <span class="rounded-full bg-white/12 px-4 py-2 ring-1 ring-white/20">Minima: RM50 seorang</span>
+                                <span class="rounded-full bg-white/12 px-4 py-2 ring-1 ring-white/20">Sumbangan peserta</span>
                                 <span class="rounded-full bg-white/12 px-4 py-2 ring-1 ring-white/20">RM1 = 10 meter</span>
                             </div>
                             <button type="button" data-show-directory class="mt-8 inline-flex w-full items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-black text-emerald-900 shadow-lg shadow-emerald-950/20 transition hover:-translate-y-0.5 hover:bg-lime-100 sm:w-auto">
@@ -40,7 +36,7 @@
                             <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
                                 <div>
                                     <p class="text-4xl font-black text-emerald-950">{{ JogathonAmount::ringgit($summary['target_amount_sen']) }}</p>
-                                    <p class="text-sm text-slate-500">sasaran kutipan PIBG SK Sri Petaling</p>
+                                    <p class="text-sm text-slate-500">sasaran kutipan PIBG {{ \App\Models\SiteSetting::schoolName() }}</p>
                                 </div>
                                 <div class="text-right">
                                     <p class="text-sm font-bold text-slate-500">Terkumpul</p>
@@ -168,7 +164,7 @@
                             <form method="POST" action="{{ route('jogathon.public.participants.search', $campaign) }}" class="grid w-full grid-cols-[1fr_auto] gap-2 lg:max-w-md" role="search">
                                 @csrf
                                 <label for="participant-search" class="sr-only">Nombor kad peserta</label>
-                                <input id="participant-search" name="physical_card_number" maxlength="12" inputmode="numeric" placeholder="Contoh: ssp-0001" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-sm lowercase shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                                <input id="participant-search" name="physical_card_number" maxlength="15" placeholder="Contoh: {{ strtolower(\App\Models\SiteSetting::schoolCode()) }}-0001" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-sm lowercase shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                                 <button class="rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-900">Buka</button>
                             </form>
                         </div>
@@ -182,7 +178,7 @@
                 </div>
 
                 <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-                    <p class="max-w-3xl text-sm leading-6 text-slate-600">Nama penuh murid tidak dipaparkan. Direktori menggunakan nama paparan sahaja; nombor murid, kod keluarga dan maklumat penjaga kekal tertutup. Untuk buka halaman peserta secara terus, masukkan nombor kad fizikal seperti <span class="font-mono font-semibold">ssp-0001</span>.</p>
+                    <p class="max-w-3xl text-sm leading-6 text-slate-600">Nama penuh murid tidak dipaparkan. Direktori menggunakan nama paparan sahaja; nombor murid, kod keluarga dan maklumat penjaga kekal tertutup. Untuk buka halaman peserta secara terus, masukkan nombor kad fizikal seperti <span class="font-mono font-semibold">{{ strtolower(\App\Models\SiteSetting::schoolCode()) }}-0001</span>.</p>
                     @error('physical_card_number')
                         <p class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{{ $message }}</p>
                     @enderror

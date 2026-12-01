@@ -126,7 +126,7 @@
                 <div class="grid gap-4 lg:grid-cols-2">
                     <label class="text-sm font-semibold text-zinc-700">
                         Nama QR Kempen
-                        <input name="name" required maxlength="255" value="{{ old('name', $formCampaign?->name) }}" placeholder="Contoh: Bayaran PIBG 2026 - 6 Bestari" class="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+                        <input name="name" required maxlength="255" value="{{ old('name', $formCampaign?->name) }}" placeholder="Contoh: Bayaran PIBG {{ \App\Models\SiteSetting::billingYear() }} - 6 Bestari" class="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
                     </label>
                     <label class="text-sm font-semibold text-zinc-700">
                         Tujuan

@@ -24,12 +24,12 @@ it('creates queued teacher payment notifications from the receipt page', functio
     $teacher = User::factory()->create([
         'role' => 'teacher',
         'class_name' => '6 Bestari',
-        'phone' => '0139906160',
+        'phone' => '0130000000',
         'receive_whatsapp_notifications' => true,
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F100',
+        'family_code' => 'SCH-F100',
         'billing_year' => 2026,
         'fee_amount' => 120,
         'paid_amount' => 120,
@@ -37,8 +37,8 @@ it('creates queued teacher payment notifications from the receipt page', functio
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1001',
-        'family_code' => 'SSP-F100',
+        'student_no' => 'SCH1001',
+        'family_code' => 'SCH-F100',
         'full_name' => 'Alya Zahra',
         'class_name' => '6 Bestari',
         'parent_name' => 'Pn. Huda',
@@ -90,7 +90,7 @@ it('prevents duplicate queue creation within the same receipt share window', fun
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F200',
+        'family_code' => 'SCH-F200',
         'billing_year' => 2026,
         'fee_amount' => 90,
         'paid_amount' => 90,
@@ -98,8 +98,8 @@ it('prevents duplicate queue creation within the same receipt share window', fun
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP2001',
-        'family_code' => 'SSP-F200',
+        'student_no' => 'SCH2001',
+        'family_code' => 'SCH-F200',
         'full_name' => 'Adam Danish',
         'class_name' => '5 Cekal',
         'parent_name' => 'Pn. Sara',
@@ -137,7 +137,7 @@ it('shows donation line only when donation amount is positive', function () {
 
     $withDonation = $builder->build([
         'teacher_name' => 'CIKGU AMIRA',
-        'family_code' => 'SSP-F300',
+        'family_code' => 'SCH-F300',
         'bill_year' => '2026',
         'class_name' => '4 Intelek',
         'student_names' => ['Aisyah'],
@@ -152,7 +152,7 @@ it('shows donation line only when donation amount is positive', function () {
 
     $withoutDonation = $builder->build([
         'teacher_name' => 'CIKGU AMIRA',
-        'family_code' => 'SSP-F300',
+        'family_code' => 'SCH-F300',
         'bill_year' => '2026',
         'class_name' => '4 Intelek',
         'student_names' => ['Aisyah'],
@@ -288,7 +288,7 @@ it('returns a friendly error when teacher phone is missing', function () {
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F500',
+        'family_code' => 'SCH-F500',
         'billing_year' => 2026,
         'fee_amount' => 75,
         'paid_amount' => 75,
@@ -296,8 +296,8 @@ it('returns a friendly error when teacher phone is missing', function () {
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP5001',
-        'family_code' => 'SSP-F500',
+        'student_no' => 'SCH5001',
+        'family_code' => 'SCH-F500',
         'full_name' => 'Nur Hani',
         'class_name' => '2 Jujur',
         'parent_name' => 'Pn. Laila',
@@ -341,7 +341,7 @@ it('includes the split payment incomplete status section in the queued message',
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F600',
+        'family_code' => 'SCH-F600',
         'billing_year' => 2026,
         'fee_amount' => 120,
         'paid_amount' => 40,
@@ -349,8 +349,8 @@ it('includes the split payment incomplete status section in the queued message',
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP6001',
-        'family_code' => 'SSP-F600',
+        'student_no' => 'SCH6001',
+        'family_code' => 'SCH-F600',
         'full_name' => 'Irfan Hakim',
         'class_name' => '1 Bestari',
         'parent_name' => 'Pn. Mariam',

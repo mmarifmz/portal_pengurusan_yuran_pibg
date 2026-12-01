@@ -27,8 +27,9 @@ class LegacyFamilyBillingImporter
      *     ambiguous:array<int, array<string, mixed>>
      * }
      */
-    public function import(string $path, int $legacyYear, int $currentYear, string $schoolCode = 'SSP', bool $dryRun = false): array
+    public function import(string $path, int $legacyYear, int $currentYear, ?string $schoolCode = null, bool $dryRun = false): array
     {
+        $schoolCode = $schoolCode ?: \App\Models\SiteSetting::schoolCode();
         if (! is_file($path)) {
             throw new RuntimeException("Legacy CSV file not found: {$path}");
         }
@@ -194,7 +195,7 @@ class LegacyFamilyBillingImporter
         $byName = [];
 
         foreach ($students as $student) {
-            foreach ([$student->student_no, $student->ssp_student_id] as $code) {
+            foreach ([$student->student_no, $student->school_student_id] as $code) {
                 $normalizedCode = $this->normalizeStudentCode((string) $code);
 
                 if ($normalizedCode !== '') {

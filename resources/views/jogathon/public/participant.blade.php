@@ -2,7 +2,7 @@
     use App\Support\JogathonAmount;
 
     $title = $participant->public_display_name.' | '.$campaign->name;
-    $metaDescription = 'Sokong perjalanan maya '.$participant->public_display_name.' untuk Jogathon Digital SK Sri Petaling.';
+    $metaDescription = 'Sokong perjalanan maya '.$participant->public_display_name.' untuk Jogathon Digital '.\App\Models\SiteSetting::schoolName().'.';
     $participantUrl = $participant->publicShortUrl() ?: route('jogathon.public.participants.show', [$campaign, $participant->publicUrlIdentifier()]);
     $whatsAppUrl = $participantUrl.(str_contains($participantUrl, '?') ? '&' : '?').'src=whatsapp';
     $copyUrl = $participantUrl.(str_contains($participantUrl, '?') ? '&' : '?').'src=copy';
@@ -76,7 +76,7 @@
         <div class="rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm sm:p-7">
             <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Sumbangan peserta</p>
             <h2 class="mt-1 text-2xl font-black text-emerald-950">Sokong perjalanan {{ $supportDisplayName }}</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">Halaman sumbangan khas disediakan untuk peserta ini. Penyumbang boleh memilih amaun, bucket kempen dan mesej sokongan sebelum diteruskan ke ToyyibPay.</p>
+            <p class="mt-2 text-sm leading-6 text-slate-600">Halaman sumbangan khas disediakan untuk peserta ini. Penyumbang boleh memilih amaun, bucket kempen dan mesej sokongan sebelum diteruskan ke Payment Gateway.</p>
 
             <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 @foreach (['10.00' => ['RM10', '100 m'], '20.00' => ['RM20', '200 m'], '30.00' => ['RM30', '300 m'], '50.00' => ['RM50', '500 m'], '100.00' => ['RM100', '1 km']] as $amount => [$label, $distance])
@@ -88,7 +88,7 @@
             </div>
 
             <a href="{{ route('jogathon.public.participants.donations.create', [$campaign, $participant->publicUrlIdentifier()]) }}" class="mt-5 block rounded-xl bg-emerald-800 px-5 py-3.5 text-center text-sm font-extrabold text-white hover:bg-emerald-900">Sumbang untuk peserta ini</a>
-            <p class="mt-3 text-xs leading-5 text-slate-500">Transaksi Jogathon menggunakan konfigurasi ToyyibPay berasingan daripada Sumbangan PIBG keluarga.</p>
+            <p class="mt-3 text-xs leading-5 text-slate-500">Transaksi Jogathon menggunakan konfigurasi Payment Gateway berasingan daripada Sumbangan PIBG keluarga.</p>
         </div>
 
         <aside class="space-y-6">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Models\JogathonCampaign;
 use App\Models\JogathonCause;
 use App\Models\JogathonContribution;
@@ -79,7 +80,7 @@ class JogathonDonationController extends Controller
 
         try {
             $billCode = $this->toyyibPayService->createBill([
-                'billName' => 'Jogathon SKSP 2026 - '.$participant->public_display_name,
+                'billName' => $jogathonCampaign->name.' - '.$participant->public_display_name,
                 'billDescription' => $this->buildBillDescription($participant, (int) ($validated['cause_id'] ?? 0), $amountSen),
                 'billPriceSetting' => 1,
                 'billPayorInfo' => 1,
@@ -275,7 +276,8 @@ class JogathonDonationController extends Controller
             : 'Tujuan belum ditetapkan';
 
         return sprintf(
-            'Sumbangan Jogathon SKSP 2026 untuk %s. Tujuan: %s. Jumlah: %s.',
+            'Sumbangan %s untuk %s. Tujuan: %s. Jumlah: %s.',
+            $participant->campaign?->name ?? 'Jogathon',
             $participant->public_display_name,
             $causeName,
             JogathonAmount::ringgit($amountSen)

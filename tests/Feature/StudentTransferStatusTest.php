@@ -20,7 +20,7 @@ it('allows super admin to mark a student as transferred and preserves payment re
     $billingYear = (int) now()->year;
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-TRF-001',
+        'family_code' => 'SCH-TRF-001',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -39,7 +39,7 @@ it('allows super admin to mark a student as transferred and preserves payment re
 
     $student = Student::query()->create([
         'student_no' => 'TRF-001',
-        'family_code' => 'SSP-TRF-001',
+        'family_code' => 'SCH-TRF-001',
         'full_name' => 'Nur Transfer Test',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -51,7 +51,7 @@ it('allows super admin to mark a student as transferred and preserves payment re
         'transfer_note' => 'Berpindah ke sekolah lain.',
     ]);
 
-    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-TRF-001']).'#student-status-'.$student->id);
+    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-TRF-001']).'#student-status-'.$student->id);
 
     $student->refresh();
 
@@ -79,7 +79,7 @@ it('forbids teacher from marking a student as transferred', function () {
 
     $student = Student::query()->create([
         'student_no' => 'TRF-002',
-        'family_code' => 'SSP-TRF-002',
+        'family_code' => 'SCH-TRF-002',
         'full_name' => 'Teacher Cannot Update',
         'class_name' => '1 Angsana',
         'billing_year' => (int) now()->year,
@@ -103,7 +103,7 @@ it('hides transferred students from the default student directory view', functio
 
     Student::query()->create([
         'student_no' => 'TRF-003-A',
-        'family_code' => 'SSP-TRF-003A',
+        'family_code' => 'SCH-TRF-003A',
         'full_name' => 'Active Student Visible',
         'class_name' => '2 Aman',
         'billing_year' => $billingYear,
@@ -112,7 +112,7 @@ it('hides transferred students from the default student directory view', functio
 
     Student::query()->create([
         'student_no' => 'TRF-003-B',
-        'family_code' => 'SSP-TRF-003B',
+        'family_code' => 'SCH-TRF-003B',
         'full_name' => 'Transferred Student Hidden',
         'class_name' => '2 Aman',
         'billing_year' => $billingYear,
@@ -142,7 +142,7 @@ it('excludes transferred students from class progress and keeps mixed families t
     $billingYear = (int) now()->year;
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-TRF-ACTIVE',
+        'family_code' => 'SCH-TRF-ACTIVE',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -151,7 +151,7 @@ it('excludes transferred students from class progress and keeps mixed families t
 
     Student::query()->create([
         'student_no' => 'TRF-ACTIVE-1',
-        'family_code' => 'SSP-TRF-ACTIVE',
+        'family_code' => 'SCH-TRF-ACTIVE',
         'full_name' => 'Active Child Kept',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -160,7 +160,7 @@ it('excludes transferred students from class progress and keeps mixed families t
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-TRF-ONLY',
+        'family_code' => 'SCH-TRF-ONLY',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -169,7 +169,7 @@ it('excludes transferred students from class progress and keeps mixed families t
 
     Student::query()->create([
         'student_no' => 'TRF-ONLY-1',
-        'family_code' => 'SSP-TRF-ONLY',
+        'family_code' => 'SCH-TRF-ONLY',
         'full_name' => 'Transferred Only Child',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -178,7 +178,7 @@ it('excludes transferred students from class progress and keeps mixed families t
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-TRF-MIXED',
+        'family_code' => 'SCH-TRF-MIXED',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -187,7 +187,7 @@ it('excludes transferred students from class progress and keeps mixed families t
 
     Student::query()->create([
         'student_no' => 'TRF-MIXED-1',
-        'family_code' => 'SSP-TRF-MIXED',
+        'family_code' => 'SCH-TRF-MIXED',
         'full_name' => 'Mixed Active Child',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -197,7 +197,7 @@ it('excludes transferred students from class progress and keeps mixed families t
 
     Student::query()->create([
         'student_no' => 'TRF-MIXED-2',
-        'family_code' => 'SSP-TRF-MIXED',
+        'family_code' => 'SCH-TRF-MIXED',
         'full_name' => 'Mixed Transferred Child',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -213,10 +213,10 @@ it('excludes transferred students from class progress and keeps mixed families t
 
     $unpaidEntries = collect($response->json('unpaid_entries'));
 
-    expect($unpaidEntries->pluck('family_code')->sort()->values()->all())->toBe(['SSP-TRF-ACTIVE', 'SSP-TRF-MIXED']);
+    expect($unpaidEntries->pluck('family_code')->sort()->values()->all())->toBe(['SCH-TRF-ACTIVE', 'SCH-TRF-MIXED']);
     expect($unpaidEntries->pluck('student_name_display')->implode(' | '))->toContain('MIXED ACTIVE CHILD');
     expect($unpaidEntries->pluck('student_name_display')->implode(' | '))->not->toContain('MIXED TRANSFERRED CHILD');
-    expect($unpaidEntries->pluck('family_code')->all())->not->toContain('SSP-TRF-ONLY');
+    expect($unpaidEntries->pluck('family_code')->all())->not->toContain('SCH-TRF-ONLY');
 });
 
 it('excludes transferred students from whatsapp class reports', function () {
@@ -235,7 +235,7 @@ it('excludes transferred students from whatsapp class reports', function () {
     $billingYear = (int) now()->year;
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-TRF-WA-1',
+        'family_code' => 'SCH-TRF-WA-1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -244,7 +244,7 @@ it('excludes transferred students from whatsapp class reports', function () {
 
     Student::query()->create([
         'student_no' => 'TRF-WA-1',
-        'family_code' => 'SSP-TRF-WA-1',
+        'family_code' => 'SCH-TRF-WA-1',
         'full_name' => 'Paid Active Child',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -253,7 +253,7 @@ it('excludes transferred students from whatsapp class reports', function () {
 
     Student::query()->create([
         'student_no' => 'TRF-WA-2',
-        'family_code' => 'SSP-TRF-WA-1',
+        'family_code' => 'SCH-TRF-WA-1',
         'full_name' => 'Paid Transferred Child',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,
@@ -261,7 +261,7 @@ it('excludes transferred students from whatsapp class reports', function () {
     ]);
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-TRF-WA-2',
+        'family_code' => 'SCH-TRF-WA-2',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -270,7 +270,7 @@ it('excludes transferred students from whatsapp class reports', function () {
 
     Student::query()->create([
         'student_no' => 'TRF-WA-3',
-        'family_code' => 'SSP-TRF-WA-2',
+        'family_code' => 'SCH-TRF-WA-2',
         'full_name' => 'Unpaid Transferred Child',
         'class_name' => '1 Angsana',
         'billing_year' => $billingYear,

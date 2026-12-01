@@ -107,7 +107,7 @@ it('keeps super admin access to the restricted admin actions', function () {
     $this->actingAs($admin)
         ->get(route('teacher.records'))
         ->assertOk()
-        ->assertSee('Setup/Sync RM100 Family Billing');
+        ->assertSee('Setup/Sync Family Billing');
 
     $this->actingAs($admin)
         ->post(route('billing.setup.current-year'), ['billing_year' => now()->year])

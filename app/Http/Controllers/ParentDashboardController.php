@@ -323,7 +323,7 @@ class ParentDashboardController extends Controller
             }
         }
 
-        return public_path('images/sksp-logo.png');
+        return SiteSetting::schoolLogoPdfSource();
     }
 
     private function legacyReceiptRujukanSuffix(Collection $payments): string

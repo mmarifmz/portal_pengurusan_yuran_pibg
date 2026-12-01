@@ -1,0 +1,14 @@
+# First school setup
+
+Use one isolated database and environment per school. The repository contains generic sample branding; configure identity before admitting parents or sending messages.
+
+1. Copy `.env.example` to `.env`, generate `APP_KEY`, and set `APP_URL` to the school's HTTPS domain. Configure database, mail, session, cache, and queue. Do not commit `.env` or student, parent, or payment records.
+2. Set `PIBG_SCHOOL_NAME` and an uppercase `PIBG_SCHOOL_CODE` of at most six letters or digits before importing students. This code prefixes new family and student IDs and physical Jogathon card numbers. Changing it later does not rename existing IDs; plan a data migration if a deployed school changes code.
+3. Set `PIBG_BILLING_YEAR` for the billing session and `PIBG_ANNUAL_RATE` for the initial per-family rate. The default rate is RM100. Verify the school's approved rate, payment campaign dates, instalment eligibility, and active family records before generating bills. Existing bills retain their recorded amounts. Siblings with one family code share one bill.
+4. Sign in as system admin and open **Portal SEO & Branding**. Set the school name, contact email and phone, site title, description, keywords, and school logo. Upload a local PNG/JPG/WEBP for reliable PDF rendering; the generic logo remains the fallback. Confirm web receipts, PDFs, favicon, and PWA manifest after saving. If the school name changes later, update the saved SEO title and description too.
+   If the PWA manifest is regenerated from `config/pwa.php`, save branding again so its icon and name match the school.
+5. Configure the Payment Gateway adapter in the private environment: `TOYYIBPAY_*` for family contributions and separate `JOGATHON_TOYYIBPAY_*` credentials for Jogathon. Set the callback URLs using `APP_URL`, configure FPX/QR options and test with sandbox accounts before accepting real payments. Do not use production credentials in development.
+6. Configure WhatsApp only after setting school contact and sender numbers (`TEACHER_WHATSAPP_PHONE`, `TREASURY_WHATSAPP_PHONE`) and the provider credentials. The sample environment disables TAC and WaSender by default. Test TAC, invitations, receipts and class messages with test numbers and a running queue worker, then enable the desired channels.
+7. Import synthetic records first to check family code generation, billing, parent login, teacher access, reports, QR posters, Jogathon card search and receipts. Remove synthetic records from the production database before importing real school data. Configure any Jogathon campaign name, period, causes and targets for the school; the public page reads these campaign fields.
+
+For deployment steps, see [First Live Publish](FIRST_LIVE_PUBLISH.md). Existing installations may have saved school-specific SEO and logo settings or historical transactions. Review and update those records deliberately; this code does not rewrite live data.

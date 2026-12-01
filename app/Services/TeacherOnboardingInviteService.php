@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\MalaysianPhone;
 use Illuminate\Support\Collection;
@@ -200,7 +201,7 @@ class TeacherOnboardingInviteService
 
         $lines = [
             "Assalamualaikum / Salam Sejahtera *{$teacher->name}*,",
-            'Akaun *Guru Kelas* untuk *Portal Sumbangan PIBG SK Sri Petaling* telah disediakan.',
+            'Akaun *Guru Kelas* untuk *Portal Sumbangan PIBG '.SiteSetting::schoolName().'* telah disediakan.',
             "🏫 *Kelas:* {$className}",
             "🔗 *Pautan Login:*\n{$dashboardUrl}",
             "📧 *Emel Login:*\n{$teacher->email}",

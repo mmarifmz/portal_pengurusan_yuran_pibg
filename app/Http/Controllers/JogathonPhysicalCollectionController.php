@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Models\JogathonAudit;
 use App\Models\JogathonContribution;
 use App\Models\JogathonParticipant;
@@ -33,7 +34,7 @@ class JogathonPhysicalCollectionController extends Controller
                 'required',
                 'string',
                 'max:32',
-                'regex:/^ssp-[0-9]{4,8}$/',
+                'regex:/^'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-[0-9]{4,8}$/',
                 Rule::unique('jogathon_participants', 'physical_card_number')->ignore($jogathonParticipant->id),
             ],
         ]);

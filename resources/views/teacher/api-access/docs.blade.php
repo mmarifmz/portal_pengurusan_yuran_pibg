@@ -47,7 +47,7 @@
   "count": 1,
   "data": [
     {
-      "family_code": "SSP-0022",
+      "family_code": "SCH-0022",
       "bill_year": 2026,
       "guardian_name": "MAS ALIF",
       "students": [
@@ -64,7 +64,7 @@
         "total_paid": "100.00",
         "outstanding": "0.00",
         "latest_payment_date": "2026-05-21",
-        "receipt_url": "https://sumbangan-pibg.sripetaling.edu.my/receipts/xxxxx",
+        "receipt_url": "https://sumbangan-pibg.school.example/receipts/xxxxx",
         "remarks": null
       }
     }

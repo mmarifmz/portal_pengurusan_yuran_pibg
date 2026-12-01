@@ -45,7 +45,7 @@
 
                 <label class="text-xs font-semibold text-zinc-600">
                     School code
-                    <input type="text" name="school_code" value="{{ old('school_code', 'SSP') }}" maxlength="6" class="mt-1 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800" />
+                    <input type="text" name="school_code" value="{{ old('school_code', config('pibg.school_code', 'SCH')) }}" maxlength="6" class="mt-1 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800" />
                 </label>
 
                 <label class="text-xs font-semibold text-zinc-600">

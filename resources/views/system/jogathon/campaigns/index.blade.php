@@ -41,7 +41,7 @@
                 @csrf
                 <h2 class="text-lg font-bold text-zinc-900">Kempen Baharu</h2>
                 <div class="mt-4 grid gap-3">
-                    <label class="text-sm font-semibold text-zinc-700">Nama<input name="name" required value="{{ old('name', 'Jogathon Digital SK Sri Petaling 2026') }}" class="mt-1 w-full rounded-xl border-zinc-300"></label>
+                    <label class="text-sm font-semibold text-zinc-700">Nama<input name="name" required value="{{ old('name', 'Jogathon Digital '.\App\Models\SiteSetting::schoolName().' '.\App\Models\SiteSetting::billingYear()) }}" class="mt-1 w-full rounded-xl border-zinc-300"></label>
                     <label class="text-sm font-semibold text-zinc-700">Penerangan<textarea name="description" rows="3" class="mt-1 w-full rounded-xl border-zinc-300">{{ old('description') }}</textarea></label>
                     <label class="text-sm font-semibold text-zinc-700">Status<select name="status" class="mt-1 w-full rounded-xl border-zinc-300">@foreach ($statusOptions as $value => $label)<option value="{{ $value }}" @selected(old('status', 'draft') === $value)>{{ $label }}</option>@endforeach</select></label>
                     <label class="text-sm font-semibold text-zinc-700">Sasaran setiap murid (RM)<input type="number" name="default_target_amount_rm" min="1" step="0.01" value="{{ old('default_target_amount_rm', '500.00') }}" class="mt-1 w-full rounded-xl border-zinc-300"></label>
@@ -125,7 +125,7 @@
                     <form method="POST" action="{{ route('system.jogathon.campaigns.roster-import.store', $selectedCampaign) }}" class="grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sky-200">
                         @csrf
                         <label class="text-sm font-semibold text-zinc-700">Endpoint API
-                            <input name="endpoint" required value="{{ old('endpoint', 'https://sumbangan-pibg.sripetaling.edu.my/api/v1/payment-status/search') }}" class="mt-1 w-full rounded-xl border-zinc-300 text-sm">
+                            <input name="endpoint" required value="{{ old('endpoint', url('/api/v1/payment-status/search')) }}" class="mt-1 w-full rounded-xl border-zinc-300 text-sm">
                         </label>
                         <label class="text-sm font-semibold text-zinc-700">API Key
                             <input name="api_key" required type="password" autocomplete="off" placeholder="Bearer key daripada portal sekolah" class="mt-1 w-full rounded-xl border-zinc-300 text-sm">
@@ -207,7 +207,7 @@
                                 @can('enterJogathonPhysicalCollections')
                                     <form method="POST" action="{{ route('system.jogathon.participants.physical-card-number.update', $participant) }}" class="flex min-w-[14rem] gap-2">
                                         @csrf @method('PATCH')
-                                        <input name="physical_card_number" value="{{ $participant->physical_card_number }}" placeholder="ssp-0001" pattern="ssp-[0-9]{4,8}" class="w-28 rounded-lg border-zinc-300 font-mono text-xs lowercase">
+                                        <input name="physical_card_number" value="{{ $participant->physical_card_number }}" placeholder="{{ strtolower(\App\Models\SiteSetting::schoolCode()) }}-0001" pattern="{{ strtolower(\App\Models\SiteSetting::schoolCode()) }}-[0-9]{4,8}" class="w-28 rounded-lg border-zinc-300 font-mono text-xs lowercase">
                                         <button class="rounded-lg border border-zinc-300 px-3 py-2 text-xs font-bold hover:bg-zinc-50">Simpan</button>
                                     </form>
                                     @if ($participant->physical_card_number && $selectedCampaign->isPubliclyAvailable() && $participant->isPubliclyVisible())

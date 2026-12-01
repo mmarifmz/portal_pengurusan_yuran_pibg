@@ -164,7 +164,7 @@ it('blocks login when parent account is disabled even before sending tac', funct
 
 it('stores intended checkout when tac is requested from bayar yuran flow', function () {
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F712',
+        'family_code' => 'SCH-F712',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -172,8 +172,8 @@ it('stores intended checkout when tac is requested from bayar yuran flow', funct
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1001',
-        'family_code' => 'SSP-F712',
+        'student_no' => 'SCH1001',
+        'family_code' => 'SCH-F712',
         'full_name' => 'Qisya Izz Hanan',
         'class_name' => '1 Azalea',
         'parent_name' => 'Nurul Syahiriza',
@@ -192,14 +192,14 @@ it('stores intended checkout when tac is requested from bayar yuran flow', funct
         'phone' => '0123456789',
     ]);
     $this->assertDatabaseHas('students', [
-        'family_code' => 'SSP-F712',
+        'family_code' => 'SCH-F712',
         'parent_phone' => '0123456789',
     ]);
 });
 
 it('redirects parent to the selected checkout after valid tac verification', function () {
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F712',
+        'family_code' => 'SCH-F712',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -207,8 +207,8 @@ it('redirects parent to the selected checkout after valid tac verification', fun
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1001',
-        'family_code' => 'SSP-F712',
+        'student_no' => 'SCH1001',
+        'family_code' => 'SCH-F712',
         'full_name' => 'Qisya Izz Hanan',
         'class_name' => '1 Azalea',
         'parent_name' => 'Nurul Syahiriza',
@@ -235,7 +235,7 @@ it('redirects parent to the selected checkout after valid tac verification', fun
 
 it('allows TAC request when phone is registered in family phone list', function () {
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F900',
+        'family_code' => 'SCH-F900',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -243,8 +243,8 @@ it('allows TAC request when phone is registered in family phone list', function 
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1900',
-        'family_code' => 'SSP-F900',
+        'student_no' => 'SCH1900',
+        'family_code' => 'SCH-F900',
         'full_name' => 'Aina Nur',
         'class_name' => '3 Amanah',
         'parent_name' => 'Ibu Aina',
@@ -271,7 +271,7 @@ it('allows TAC request when phone is registered in family phone list', function 
 
 it('allows adding fifth phone for a paid family via reset flow', function () {
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F901',
+        'family_code' => 'SCH-F901',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -279,8 +279,8 @@ it('allows adding fifth phone for a paid family via reset flow', function () {
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1901',
-        'family_code' => 'SSP-F901',
+        'student_no' => 'SCH1901',
+        'family_code' => 'SCH-F901',
         'full_name' => 'Aqil Firdaus',
         'class_name' => '4 Bestari',
         'parent_name' => 'Bapa Aqil',
@@ -311,7 +311,7 @@ it('allows adding fifth phone for a paid family via reset flow', function () {
 
 it('rejects adding sixth phone for a paid family', function () {
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F902',
+        'family_code' => 'SCH-F902',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -319,8 +319,8 @@ it('rejects adding sixth phone for a paid family', function () {
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1902',
-        'family_code' => 'SSP-F902',
+        'student_no' => 'SCH1902',
+        'family_code' => 'SCH-F902',
         'full_name' => 'Irfan Hakim',
         'class_name' => '5 Cemerlang',
         'parent_name' => 'Ibu Irfan',
@@ -358,7 +358,7 @@ it('routes selected family to checkout when family already has a registered pare
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F950',
+        'family_code' => 'SCH-F950',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -366,8 +366,8 @@ it('routes selected family to checkout when family already has a registered pare
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1950',
-        'family_code' => 'SSP-F950',
+        'student_no' => 'SCH1950',
+        'family_code' => 'SCH-F950',
         'full_name' => 'Nadia Hana',
         'class_name' => '3 Aktif',
         'parent_name' => 'Ibu Nadia',
@@ -401,7 +401,7 @@ it('routes selected family to dashboard when this is the first registered family
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F951',
+        'family_code' => 'SCH-F951',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -409,8 +409,8 @@ it('routes selected family to dashboard when this is the first registered family
     ]);
 
     Student::query()->create([
-        'student_no' => 'SSP1951',
-        'family_code' => 'SSP-F951',
+        'student_no' => 'SCH1951',
+        'family_code' => 'SCH-F951',
         'full_name' => 'Aiman Danish',
         'class_name' => '2 Dinamik',
         'parent_name' => 'Bapa Aiman',
@@ -436,7 +436,7 @@ it('blocks manual checkout URL access when child selection session is missing', 
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F960',
+        'family_code' => 'SCH-F960',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -463,7 +463,7 @@ it('allows checkout URL access after child selection session is completed for th
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-F961',
+        'family_code' => 'SCH-F961',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 0,

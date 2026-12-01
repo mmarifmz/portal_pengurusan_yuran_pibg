@@ -21,7 +21,7 @@ it('filters student directory by student-level social tag without requiring fami
 
     $taggedStudent = Student::query()->create([
         'student_no' => 'FILTER-STUDENT-001',
-        'family_code' => 'SSP-FILTER-STUDENT-1',
+        'family_code' => 'SCH-FILTER-STUDENT-1',
         'full_name' => 'Aina Ketua',
         'class_name' => '4 Aman',
         'billing_year' => $billingYear,
@@ -30,7 +30,7 @@ it('filters student directory by student-level social tag without requiring fami
 
     Student::query()->create([
         'student_no' => 'FILTER-STUDENT-002',
-        'family_code' => 'SSP-FILTER-STUDENT-2',
+        'family_code' => 'SCH-FILTER-STUDENT-2',
         'full_name' => 'Hakim Biasa',
         'class_name' => '4 Aman',
         'billing_year' => $billingYear,
@@ -68,7 +68,7 @@ it('can combine family-level and student-level tag filters', function () {
     ]);
 
     $matchingBilling = FamilyBilling::query()->create([
-        'family_code' => 'SSP-COMBINED-1',
+        'family_code' => 'SCH-COMBINED-1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -78,7 +78,7 @@ it('can combine family-level and student-level tag filters', function () {
 
     $matchingStudent = Student::query()->create([
         'student_no' => 'COMBINED-001',
-        'family_code' => 'SSP-COMBINED-1',
+        'family_code' => 'SCH-COMBINED-1',
         'full_name' => 'Aina Match',
         'class_name' => '5 Aman',
         'billing_year' => $billingYear,
@@ -86,7 +86,7 @@ it('can combine family-level and student-level tag filters', function () {
     $matchingStudent->socialTags()->sync([$pengawas->id]);
 
     $familyOnlyBilling = FamilyBilling::query()->create([
-        'family_code' => 'SSP-COMBINED-2',
+        'family_code' => 'SCH-COMBINED-2',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -96,7 +96,7 @@ it('can combine family-level and student-level tag filters', function () {
 
     Student::query()->create([
         'student_no' => 'COMBINED-002',
-        'family_code' => 'SSP-COMBINED-2',
+        'family_code' => 'SCH-COMBINED-2',
         'full_name' => 'Hakim Family Only',
         'class_name' => '5 Aman',
         'billing_year' => $billingYear,
@@ -133,7 +133,7 @@ it('exports finance accounting with family and student social tag fields', funct
     ]);
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-EXPORT-TAGS',
+        'family_code' => 'SCH-EXPORT-TAGS',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -143,7 +143,7 @@ it('exports finance accounting with family and student social tag fields', funct
 
     $student = Student::query()->create([
         'student_no' => 'EXPORT-TAGS-001',
-        'family_code' => 'SSP-EXPORT-TAGS',
+        'family_code' => 'SCH-EXPORT-TAGS',
         'full_name' => 'Nur Pancaragam',
         'class_name' => '2 Aman',
         'billing_year' => $billingYear,

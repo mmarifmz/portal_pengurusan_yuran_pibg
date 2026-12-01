@@ -101,7 +101,7 @@
   "count": 1,
   "data": [
     {
-      "family_code": "SSP-0022",
+      "family_code": "SCH-0022",
       "bill_year": 2026,
       "guardian_name": "MAS ALIF",
       "students": [{"name": "PUTRI AUNI MEDINA BINTI MAS ALIF", "class": "5 AZALEA", "status": "Aktif"}],

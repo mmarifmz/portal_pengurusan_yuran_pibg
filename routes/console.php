@@ -23,12 +23,12 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('billing:import-legacy-families {path : Full path to the legacy CSV file} {--legacy-year=2025 : Billing year stored for the imported legacy rows} {--current-year=2026 : Current-year student dataset used for matching} {--school-code=SSP : School prefix used when converting old family ids} {--dry-run : Show the match report without writing family billing rows}', function (LegacyFamilyBillingImporter $importer) {
+Artisan::command('billing:import-legacy-families {path : Full path to the legacy CSV file} {--legacy-year= : Billing year stored for the imported legacy rows} {--current-year= : Current-year student dataset used for matching} {--school-code= : School prefix used when converting old family ids} {--dry-run : Show the match report without writing family billing rows}', function (LegacyFamilyBillingImporter $importer) {
     $report = $importer->import(
         (string) $this->argument('path'),
-        (int) $this->option('legacy-year'),
-        (int) $this->option('current-year'),
-        (string) $this->option('school-code'),
+        (int) ($this->option('legacy-year') ?: \App\Models\SiteSetting::billingYear() - 1),
+        (int) ($this->option('current-year') ?: \App\Models\SiteSetting::billingYear()),
+        (string) ($this->option('school-code') ?: \App\Models\SiteSetting::schoolCode()),
         (bool) $this->option('dry-run'),
     );
 

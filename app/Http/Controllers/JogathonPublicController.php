@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Models\JogathonCampaign;
 use App\Models\JogathonParticipant;
 use App\Services\JogathonParticipantVisitTracker;
@@ -59,7 +60,7 @@ class JogathonPublicController extends Controller
         ]);
 
         $validated = $request->validate([
-            'physical_card_number' => ['required', 'string', 'regex:/^ssp-[0-9]{4,8}$/'],
+            'physical_card_number' => ['required', 'string', 'regex:/^'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-[0-9]{4,8}$/'],
         ]);
 
         $cardNumber = (string) $validated['physical_card_number'];
@@ -139,9 +140,9 @@ class JogathonPublicController extends Controller
     private function renderConfiguredProgramLanding(Request $request): View
     {
         $campaign = new JogathonCampaign([
-            'name' => 'Larian Sihat Jogathon 2026',
-            'slug' => 'jogathon-digital-2026',
-            'description' => 'Kad kutipan digital Jogathon SK Sri Petaling untuk mengumpul dana penyelenggaraan, prasarana sekolah dan tabung kebajikan murid.',
+            'name' => 'Jogathon '.SiteSetting::schoolName().' '.SiteSetting::billingYear(),
+            'slug' => 'jogathon-digital-'.SiteSetting::billingYear(),
+            'description' => 'Kad kutipan digital Jogathon '.SiteSetting::schoolName().' untuk mengumpul dana penyelenggaraan, prasarana sekolah dan tabung kebajikan murid.',
             'status' => JogathonCampaign::STATUS_ACTIVE,
             'show_class_publicly' => true,
             'allow_public_indexing' => false,

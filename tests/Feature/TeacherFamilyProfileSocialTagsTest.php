@@ -14,7 +14,7 @@ it('shows latest family social tags on family profile page', function () {
     $billingYear = (int) now()->year;
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-FAMTAG1',
+        'family_code' => 'SCH-FAMTAG1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -40,14 +40,14 @@ it('shows latest family social tags on family profile page', function () {
 
     Student::query()->create([
         'student_no' => 'FAMTAG-001',
-        'family_code' => 'SSP-FAMTAG1',
+        'family_code' => 'SCH-FAMTAG1',
         'full_name' => 'Sanjanaa Elumalai',
         'class_name' => '4 Azalea',
         'billing_year' => $billingYear,
     ]);
 
     $response = $this->actingAs($teacher)
-        ->get(route('teacher.records.family', ['familyCode' => 'SSP-FAMTAG1']));
+        ->get(route('teacher.records.family', ['familyCode' => 'SCH-FAMTAG1']));
 
     $response->assertOk();
     $response->assertSee('Family Social Tags');
@@ -64,7 +64,7 @@ it('allows system admin to update latest family social tags from family profile 
     $billingYear = (int) now()->year;
 
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-FAMTAG2',
+        'family_code' => 'SCH-FAMTAG2',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -89,7 +89,7 @@ it('allows system admin to update latest family social tags from family profile 
 
     Student::query()->create([
         'student_no' => 'FAMTAG-002',
-        'family_code' => 'SSP-FAMTAG2',
+        'family_code' => 'SCH-FAMTAG2',
         'full_name' => 'Aina',
         'class_name' => '2 Aman',
         'billing_year' => $billingYear,
@@ -97,16 +97,16 @@ it('allows system admin to update latest family social tags from family profile 
     ]);
 
     $response = $this->actingAs($admin)->patch(route('teacher.records.family.social-tags.update', [
-        'familyCode' => 'SSP-FAMTAG2',
+        'familyCode' => 'SCH-FAMTAG2',
     ]), [
         'social_tag_ids' => [$b40->id, $asnaf->id],
     ]);
 
-    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-FAMTAG2']));
+    $response->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-FAMTAG2']));
 
     expect($billing->fresh()->social_tag)->toBe('B40');
     expect($billing->fresh()->socialTags()->pluck('name')->all())->toBe(['B40', 'Asnaf']);
-    expect(Student::query()->where('family_code', 'SSP-FAMTAG2')->value('is_b40'))->toBeTrue();
+    expect(Student::query()->where('family_code', 'SCH-FAMTAG2')->value('is_b40'))->toBeTrue();
 });
 
 it('forbids teacher from updating family social tags', function () {
@@ -118,7 +118,7 @@ it('forbids teacher from updating family social tags', function () {
     $billingYear = (int) now()->year;
 
     FamilyBilling::query()->create([
-        'family_code' => 'SSP-FAMTAG3',
+        'family_code' => 'SCH-FAMTAG3',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -135,7 +135,7 @@ it('forbids teacher from updating family social tags', function () {
 
     Student::query()->create([
         'student_no' => 'FAMTAG-003',
-        'family_code' => 'SSP-FAMTAG3',
+        'family_code' => 'SCH-FAMTAG3',
         'full_name' => 'Teacher View Only',
         'class_name' => '2 Aman',
         'billing_year' => $billingYear,
@@ -143,7 +143,7 @@ it('forbids teacher from updating family social tags', function () {
     ]);
 
     $response = $this->actingAs($teacher)->patch(route('teacher.records.family.social-tags.update', [
-        'familyCode' => 'SSP-FAMTAG3',
+        'familyCode' => 'SCH-FAMTAG3',
     ]), [
         'social_tag_ids' => [$tag->id],
     ]);
@@ -159,7 +159,7 @@ it('shows family tags separately from student jawatan tags on family profile pag
 
     $billingYear = (int) now()->year;
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-STUDENTTAG1',
+        'family_code' => 'SCH-STUDENTTAG1',
         'billing_year' => $billingYear,
         'fee_amount' => 100,
         'paid_amount' => 0,
@@ -181,7 +181,7 @@ it('shows family tags separately from student jawatan tags on family profile pag
 
     $student = Student::query()->create([
         'student_no' => 'STUDENTTAG-001',
-        'family_code' => 'SSP-STUDENTTAG1',
+        'family_code' => 'SCH-STUDENTTAG1',
         'full_name' => 'Nur Ketua',
         'class_name' => '4 Aman',
         'billing_year' => $billingYear,
@@ -191,7 +191,7 @@ it('shows family tags separately from student jawatan tags on family profile pag
     $student->socialTags()->sync([$ketuaKelas->id]);
 
     $response = $this->actingAs($teacher)
-        ->get(route('teacher.records.family', ['familyCode' => 'SSP-STUDENTTAG1']));
+        ->get(route('teacher.records.family', ['familyCode' => 'SCH-STUDENTTAG1']));
 
     $response->assertOk();
     $response->assertSee('Tag Keluarga');
@@ -209,7 +209,7 @@ it('allows system admin to assign and remove student social tags', function () {
     $billingYear = (int) now()->year;
     $student = Student::query()->create([
         'student_no' => 'STUDENTTAG-002',
-        'family_code' => 'SSP-STUDENTTAG2',
+        'family_code' => 'SCH-STUDENTTAG2',
         'full_name' => 'Aina Pengawas',
         'class_name' => '5 Aman',
         'billing_year' => $billingYear,
@@ -224,15 +224,15 @@ it('allows system admin to assign and remove student social tags', function () {
 
     $this->actingAs($admin)->patch(route('teacher.records.students.tags.update', $student), [
         'target_type' => 'student',
-        'family_code' => 'SSP-STUDENTTAG2',
+        'family_code' => 'SCH-STUDENTTAG2',
         'social_tag_ids' => [$tag->id],
-    ])->assertRedirect(route('teacher.records.family', ['familyCode' => 'SSP-STUDENTTAG2']).'#student-tags-'.$student->id);
+    ])->assertRedirect(route('teacher.records.family', ['familyCode' => 'SCH-STUDENTTAG2']).'#student-tags-'.$student->id);
 
     expect($student->fresh()->socialTags()->pluck('name')->all())->toBe(['Pengawas']);
 
     $this->actingAs($admin)->patch(route('teacher.records.students.tags.update', $student), [
         'target_type' => 'student',
-        'family_code' => 'SSP-STUDENTTAG2',
+        'family_code' => 'SCH-STUDENTTAG2',
     ])->assertRedirect();
 
     expect($student->fresh()->socialTags()->count())->toBe(0);
@@ -246,7 +246,7 @@ it('rejects student tag assignment when student is outside selected family', fun
 
     $student = Student::query()->create([
         'student_no' => 'STUDENTTAG-003',
-        'family_code' => 'SSP-CORRECT',
+        'family_code' => 'SCH-CORRECT',
         'full_name' => 'Wrong Family',
         'class_name' => '3 Aman',
         'billing_year' => (int) now()->year,
@@ -260,7 +260,7 @@ it('rejects student tag assignment when student is outside selected family', fun
 
     $this->actingAs($admin)->patch(route('teacher.records.students.tags.update', $student), [
         'target_type' => 'student',
-        'family_code' => 'SSP-WRONG',
+        'family_code' => 'SCH-WRONG',
         'social_tag_ids' => [$tag->id],
     ])->assertSessionHasErrors('family_code');
 
@@ -275,7 +275,7 @@ it('prevents duplicate student tag assignment in one request', function () {
 
     $student = Student::query()->create([
         'student_no' => 'STUDENTTAG-004',
-        'family_code' => 'SSP-DUPE',
+        'family_code' => 'SCH-DUPE',
         'full_name' => 'Duplicate Tag',
         'class_name' => '6 Aman',
         'billing_year' => (int) now()->year,
@@ -289,7 +289,7 @@ it('prevents duplicate student tag assignment in one request', function () {
 
     $this->actingAs($admin)->patch(route('teacher.records.students.tags.update', $student), [
         'target_type' => 'student',
-        'family_code' => 'SSP-DUPE',
+        'family_code' => 'SCH-DUPE',
         'social_tag_ids' => [$tag->id, $tag->id],
     ])->assertSessionHasErrors('social_tag_ids.1');
 
@@ -304,7 +304,7 @@ it('rejects inactive tags when assigning student social tags', function () {
 
     $student = Student::query()->create([
         'student_no' => 'STUDENTTAG-005',
-        'family_code' => 'SSP-INACTIVE-TAG',
+        'family_code' => 'SCH-INACTIVE-TAG',
         'full_name' => 'Inactive Tag',
         'class_name' => '6 Aman',
         'billing_year' => (int) now()->year,
@@ -318,7 +318,7 @@ it('rejects inactive tags when assigning student social tags', function () {
 
     $this->actingAs($admin)->patch(route('teacher.records.students.tags.update', $student), [
         'target_type' => 'student',
-        'family_code' => 'SSP-INACTIVE-TAG',
+        'family_code' => 'SCH-INACTIVE-TAG',
         'social_tag_ids' => [$tag->id],
     ])->assertSessionHasErrors('social_tag_ids.0');
 

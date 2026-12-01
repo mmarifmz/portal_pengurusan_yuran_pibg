@@ -5,7 +5,7 @@
                 <div>
                     <p class="text-xs uppercase tracking-wide text-emerald-500">Takwim sekolah</p>
                     <h3 class="text-lg font-semibold text-zinc-900">Urus aktiviti & program</h3>
-                    <p class="mt-1 text-sm text-zinc-500">Tambah, kemas kini, atau padam aktiviti dalam takwim 2026.</p>
+                    <p class="mt-1 text-sm text-zinc-500">Tambah, kemas kini, atau padam aktiviti dalam takwim {{ \App\Models\SiteSetting::billingYear() }}.</p>
                 </div>
             </div>
 

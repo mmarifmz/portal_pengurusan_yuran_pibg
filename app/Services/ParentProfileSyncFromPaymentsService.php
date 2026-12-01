@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
 use App\Models\FamilyPaymentTransaction;
 use App\Models\Student;
 use App\Models\User;
@@ -213,7 +214,7 @@ class ParentProfileSyncFromPaymentsService
             return true;
         }
 
-        return preg_match('/^parent\s+ssp-/i', $value) === 1;
+        return preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $value) === 1;
     }
 
     private function isPlaceholderEmail(string $email): bool

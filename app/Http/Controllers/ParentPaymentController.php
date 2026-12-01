@@ -868,12 +868,12 @@ class ParentPaymentController extends Controller
     private function schoolLogoUrl(): string
     {
         $settings = SiteSetting::getMany([
-            'school_logo_url' => asset('images/sksp-logo.png'),
+            'school_logo_url' => SiteSetting::schoolLogoUrl(),
         ]);
 
         $logoUrl = trim((string) ($settings['school_logo_url'] ?? ''));
 
-        return $logoUrl !== '' ? $logoUrl : asset('images/sksp-logo.png');
+        return $logoUrl !== '' ? $logoUrl : SiteSetting::schoolLogoUrl();
     }
 
     private function schoolLogoPdfSource(string $schoolLogoUrl): string
@@ -887,7 +887,7 @@ class ParentPaymentController extends Controller
             }
         }
 
-        return public_path('images/sksp-logo.png');
+        return SiteSetting::schoolLogoPdfSource();
     }
 
     private function synchronizeSuccessfulPayment(FamilyPaymentTransaction $transaction): void
@@ -1107,7 +1107,7 @@ class ParentPaymentController extends Controller
         $payerName = trim((string) ($validated['payer_name'] ?? ''));
         $payerEmail = mb_strtolower(trim((string) ($validated['payer_email'] ?? '')));
 
-        $placeholderNamePattern = '/^parent\s+ssp-/i';
+        $placeholderNamePattern = '/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i';
         $isPlaceholderName = preg_match($placeholderNamePattern, $payerName) === 1;
         $isPlaceholderEmail = str_ends_with($payerEmail, '@placeholder.local');
 
@@ -1218,7 +1218,7 @@ class ParentPaymentController extends Controller
         $digits = preg_replace('/\D+/', '', $phone) ?? '';
 
         if ($digits === '') {
-            return '60123103205';
+            return '';
         }
 
         if (str_starts_with($digits, '60')) {

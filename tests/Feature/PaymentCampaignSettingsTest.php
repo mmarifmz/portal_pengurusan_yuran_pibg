@@ -260,7 +260,7 @@ it('keeps split 2 enabled when it is selected even if the parent split toggle is
 });
 
 it('defaults to single payment only when no active campaign exists', function () {
-    [$billing, $parent] = createCampaignParentFamily('SSP-CAMPAIGN-DEFAULT', null);
+    [$billing, $parent] = createCampaignParentFamily('SCH-CAMPAIGN-DEFAULT', null);
 
     $response = $this->actingAs($parent)
         ->withSession(campaignBillingSession($billing))
@@ -284,8 +284,8 @@ it('shows split 2 option only to matching social tag families when campaign requ
         'allow_split_3' => false,
     ]);
 
-    [$eligibleBilling, $eligibleParent] = createCampaignParentFamily('SSP-CAMPAIGN-B40', 'B40');
-    [$otherBilling, $otherParent] = createCampaignParentFamily('SSP-CAMPAIGN-OTHER', 'ASNAF');
+    [$eligibleBilling, $eligibleParent] = createCampaignParentFamily('SCH-CAMPAIGN-B40', 'B40');
+    [$otherBilling, $otherParent] = createCampaignParentFamily('SCH-CAMPAIGN-OTHER', 'ASNAF');
 
     $eligibleResponse = $this->actingAs($eligibleParent)
         ->withSession(campaignBillingSession($eligibleBilling))
@@ -327,8 +327,8 @@ it('uses real social tag assignments for split-payment campaign eligibility', fu
         'allow_split_3' => false,
     ]);
 
-    [$eligibleBilling, $eligibleParent] = createCampaignParentFamily('SSP-CAMPAIGN-REALTAG', null);
-    [$otherBilling, $otherParent] = createCampaignParentFamily('SSP-CAMPAIGN-REALTAG-OTHER', null);
+    [$eligibleBilling, $eligibleParent] = createCampaignParentFamily('SCH-CAMPAIGN-REALTAG', null);
+    [$otherBilling, $otherParent] = createCampaignParentFamily('SCH-CAMPAIGN-REALTAG-OTHER', null);
 
     $eligibleBilling->socialTags()->syncWithoutDetaching([$socialTag->id]);
 

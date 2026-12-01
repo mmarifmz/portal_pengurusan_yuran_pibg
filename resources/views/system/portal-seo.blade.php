@@ -27,6 +27,16 @@
                 @csrf
                 @method('PATCH')
 
+                <label class="text-sm font-medium text-zinc-700">School Name
+                    <input name="school_name" type="text" required maxlength="160" value="{{ old('school_name', $settings['school_name'] ?? '') }}" class="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm text-zinc-900" />
+                </label>
+                <label class="text-sm font-medium text-zinc-700">School Contact Email
+                    <input name="school_contact_email" type="email" value="{{ old('school_contact_email', $settings['school_contact_email'] ?? '') }}" class="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm text-zinc-900" />
+                </label>
+                <label class="text-sm font-medium text-zinc-700">School Contact Phone
+                    <input name="school_contact_phone" type="text" value="{{ old('school_contact_phone', $settings['school_contact_phone'] ?? '') }}" class="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm text-zinc-900" />
+                </label>
+
                 <label class="text-sm font-medium text-zinc-700">
                     Site Title
                     <input
@@ -143,7 +153,7 @@
 
                 <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
                     <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Current Logo Preview</p>
-                    <img src="{{ $settings['school_logo_url'] ?? asset('images/sksp-logo.png') }}" alt="Current school logo" class="mt-2 h-14 w-14 rounded-full border border-zinc-200 bg-white p-1" />
+                    <img src="{{ $settings['school_logo_url'] ?? \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Current school logo" class="mt-2 h-14 w-14 rounded-full border border-zinc-200 bg-white p-1" />
                 </div>
 
                 <div>

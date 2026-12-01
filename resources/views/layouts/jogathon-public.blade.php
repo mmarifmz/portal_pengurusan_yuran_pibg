@@ -10,7 +10,7 @@
         <meta property="og:description" content="{{ $metaDescription }}">
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:site_name" content="Jogathon Digital SK Sri Petaling">
+        <meta property="og:site_name" content="Jogathon Digital {{ \App\Models\SiteSetting::schoolName() }}">
         <meta name="twitter:card" content="summary">
         <link rel="canonical" href="{{ url()->current() }}">
         <link rel="icon" href="{{ \App\Models\SiteSetting::faviconUrl() }}">
@@ -39,10 +39,10 @@
     <body class="min-h-screen overflow-x-hidden bg-[#f4f8f5] font-sans text-slate-900 antialiased">
         <header class="border-b border-emerald-950/10 bg-white/95 backdrop-blur">
             <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-                <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Logo SK Sri Petaling" class="size-11 rounded-full object-contain">
+                <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Logo {{ \App\Models\SiteSetting::schoolName() }}" class="size-11 rounded-full object-contain">
                 <div class="min-w-0">
                     <a href="{{ route('home') }}" class="block truncate text-sm font-extrabold tracking-wide text-emerald-950 sm:text-base">JOGATHON DIGITAL</a>
-                    <p class="truncate text-xs text-slate-600">SK Sri Petaling</p>
+                    <p class="truncate text-xs text-slate-600">{{ \App\Models\SiteSetting::schoolName() }}</p>
                 </div>
                 <a href="{{ route('home') }}" class="ml-auto rounded-full border border-emerald-700/20 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50">Laman kempen</a>
             </div>
@@ -54,7 +54,7 @@
 
         <footer class="mt-12 border-t border-emerald-950/10 bg-white">
             <div class="mx-auto max-w-6xl px-4 py-8 text-center text-xs leading-5 text-slate-500 sm:px-6">
-                <p class="font-semibold text-slate-700">Jogathon Digital SK Sri Petaling</p>
+                <p class="font-semibold text-slate-700">Jogathon Digital {{ \App\Models\SiteSetting::schoolName() }}</p>
                 <p>RM1 sumbangan bersamaan 10 meter perjalanan maya.</p>
                 <p class="mt-2">Halaman ini tidak memaparkan nombor murid, kod keluarga atau maklumat perhubungan penyumbang.</p>
             </div>

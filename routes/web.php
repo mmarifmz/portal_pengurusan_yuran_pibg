@@ -188,7 +188,7 @@ Route::prefix('jogathon')->name('jogathon.')->group(function (): void {
     Route::post('/sumbangan/callback', [JogathonDonationController::class, 'handleCallback'])->name('donations.callback');
     Route::get('/sumbangan/{externalOrderId}', [JogathonDonationController::class, 'summary'])->name('donations.summary');
     Route::get('/kad/{physicalCardNumber}', [JogathonPublicController::class, 'participantByPhysicalCard'])
-        ->where('physicalCardNumber', '[sS][sS][pP]-[0-9]{4,8}')
+        ->where('physicalCardNumber', '[A-Za-z0-9]{1,6}-[0-9]{4,8}')
         ->middleware('throttle:120,1')
         ->name('public.card.show');
 

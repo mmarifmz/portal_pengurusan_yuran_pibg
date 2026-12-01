@@ -79,10 +79,10 @@
         <flux:sidebar sticky collapsible="mobile" class="portal-sidebar border-e border-zinc-200/80 bg-white/85 backdrop-blur-sm">
             <flux:sidebar.header>
                 <a href="{{ $sidebarHomeRoute }}" class="flex items-center gap-3 rounded-2xl border border-transparent px-3 py-2 transition hover:border-zinc-200/80 hover:bg-[color:var(--portal-soft)]" wire:navigate>
-                    <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="SK Sri Petaling crest" class="h-10 w-10 rounded-full border border-zinc-200 bg-white p-1 shadow-sm" />
+                    <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="{{ \App\Models\SiteSetting::schoolName() }} crest" class="h-10 w-10 rounded-full border border-zinc-200 bg-white p-1 shadow-sm" />
                     <div class="flex flex-col text-sm font-semibold leading-tight">
                         <span class="text-[color:var(--portal-forest)]">Portal Sumbangan PIBG</span>
-                        <span class="text-xs text-zinc-500">Sekolah Kebangsaan Sri Petaling</span>
+                        <span class="text-xs text-zinc-500">{{ \App\Models\SiteSetting::schoolName() }}</span>
                     </div>
                 </a>
                 <flux:sidebar.collapse class="lg:hidden" />

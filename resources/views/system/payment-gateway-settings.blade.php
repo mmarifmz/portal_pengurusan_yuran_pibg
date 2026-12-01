@@ -3,7 +3,7 @@
         <div>
             <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600">System Admin</p>
             <h1 class="text-2xl font-bold text-zinc-900">Tetapan Payment Gateway</h1>
-            <p class="text-sm text-zinc-500">Kawal kaedah pembayaran ToyyibPay yang dibenarkan secara global untuk seluruh portal.</p>
+            <p class="text-sm text-zinc-500">Kawal kaedah pembayaran Payment Gateway yang dibenarkan secara global untuk seluruh portal.</p>
         </div>
 
         @if (session('status'))

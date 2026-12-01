@@ -37,10 +37,10 @@
     <header class="border-b border-zinc-200/80 bg-white/85 backdrop-blur-sm">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Logo SK Sri Petaling" class="h-12 w-12 rounded-full border border-zinc-200 bg-white p-1 shadow-sm sm:h-14 sm:w-14" />
+                <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Logo {{ \App\Models\SiteSetting::schoolName() }}" class="h-12 w-12 rounded-full border border-zinc-200 bg-white p-1 shadow-sm sm:h-14 sm:w-14" />
                 <div>
                     <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 sm:text-xs">Portal Rasmi</p>
-                    <p class="text-sm font-bold text-[color:var(--brand-forest)] sm:text-base">Sumbangan PIBG SK Sri Petaling</p>
+                    <p class="text-sm font-bold text-[color:var(--brand-forest)] sm:text-base">Sumbangan PIBG {{ \App\Models\SiteSetting::schoolName() }}</p>
                 </div>
             </a>
 
@@ -65,17 +65,22 @@
                     <p class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-700 sm:text-base">
                         {{ __('Masukkan nombor telefon anda untuk menerima kod TAC melalui WhatsApp.') }}
                     </p>
+                    @if (\App\Models\SiteSetting::contactPhone() || \App\Models\SiteSetting::contactEmail())
                     <div class="mt-3 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-zinc-600 sm:text-base">
                         <span>{{ __('Nota tambahan: Perlukan bantuan TAC?') }}</span>
+                        @if (\App\Models\SiteSetting::contactPhone())
                         <a
-                            href="https://wa.me/601111055569?text={{ rawurlencode('Assalamualaikum, saya perlukan bantuan log masuk TAC Parent Access PIBG.') }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href="tel:{{ \App\Models\SiteSetting::contactPhone() }}"
                             class="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-100 sm:text-sm"
                         >
-                            WhatsApp Sokongan Teknikal
+                            Telefon Sekolah
                         </a>
+                        @endif
+                        @if (\App\Models\SiteSetting::contactEmail())
+                            <a href="mailto:{{ \App\Models\SiteSetting::contactEmail() }}" class="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Emel Sekolah</a>
+                        @endif
                     </div>
+                    @endif
 
                     @if ($selectedBilling)
                         <div class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
@@ -164,7 +169,7 @@
 
     <footer class="border-t border-zinc-200/80 bg-white/80">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 text-center text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-left lg:px-8">
-            <p>Portal Sumbangan PIBG SK Sri Petaling 2026</p>
+            <p>Portal Sumbangan PIBG {{ \App\Models\SiteSetting::schoolName() }} {{ \App\Models\SiteSetting::billingYear() }}</p>
             <p>Demi kemudahan semakan keluarga & bayaran sumbangan tahunan</p>
         </div>
     </footer>

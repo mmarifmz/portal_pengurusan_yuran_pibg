@@ -22,7 +22,7 @@ function createTeacherApiKey(User $teacher, string $plainKey = 'pibg_live_testke
 function createPaidFamilyRecord(): FamilyBilling
 {
     $billing = FamilyBilling::query()->create([
-        'family_code' => 'SSP-0022',
+        'family_code' => 'SCH-0022',
         'billing_year' => 2026,
         'fee_amount' => 100,
         'paid_amount' => 100,
@@ -31,7 +31,7 @@ function createPaidFamilyRecord(): FamilyBilling
 
     Student::query()->create([
         'student_no' => 'T-API-001',
-        'family_code' => 'SSP-0022',
+        'family_code' => 'SCH-0022',
         'full_name' => 'PUTRI AUNI MEDINA BINTI MAS ALIF',
         'class_name' => '5 AZALEA',
         'parent_name' => 'MAS ALIF',
@@ -90,7 +90,7 @@ it('returns payment status for a valid teacher API key and logs the call', funct
         ->assertOk()
         ->assertJsonPath('success', true)
         ->assertJsonPath('count', 1)
-        ->assertJsonPath('data.0.family_code', 'SSP-0022')
+        ->assertJsonPath('data.0.family_code', 'SCH-0022')
         ->assertJsonPath('data.0.payment.status', 'Paid')
         ->assertJsonPath('data.0.payment.status_label', 'Telah Bayar')
         ->assertJsonPath('data.0.payment.total_due', '100.00')

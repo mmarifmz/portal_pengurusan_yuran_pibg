@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Models\FamilyBilling;
 use App\Models\FamilyPaymentPlan;
 use App\Models\FamilyPaymentTransaction;
@@ -147,8 +148,8 @@ class TeacherFinanceAccountingController extends Controller
      */
     private function buildDataset(Request $request): array
     {
-        $yearA = (int) $request->integer('year_a', 2025);
-        $yearB = (int) $request->integer('year_b', 2026);
+        $yearA = (int) $request->integer('year_a', SiteSetting::billingYear() - 1);
+        $yearB = (int) $request->integer('year_b', SiteSetting::billingYear());
         $search = trim((string) $request->query('search', ''));
         $classFilter = trim((string) $request->query('class_name', ''));
         $paymentStatusFilter = trim((string) $request->query('payment_status', ''));
@@ -159,11 +160,11 @@ class TeacherFinanceAccountingController extends Controller
         $sortDir = trim((string) $request->query('sort_dir', 'desc'));
 
         if ($yearA < 2000 || $yearA > 2100) {
-            $yearA = 2025;
+            $yearA = SiteSetting::billingYear() - 1;
         }
 
         if ($yearB < 2000 || $yearB > 2100) {
-            $yearB = 2026;
+            $yearB = SiteSetting::billingYear();
         }
         if (! in_array($sortBy, ['name', 'current_year', 'current_year_sumbangan'], true)) {
             $sortBy = 'current_year';
@@ -520,7 +521,7 @@ class TeacherFinanceAccountingController extends Controller
         $parentName = $familyStudents
             ->pluck('parent_name')
             ->map(fn ($value): string => trim((string) $value))
-            ->filter(fn (string $value): bool => $value !== '' && preg_match('/^parent\s+ssp-/i', $value) !== 1)
+            ->filter(fn (string $value): bool => $value !== '' && preg_match('/^parent\s+'.preg_quote(strtolower(SiteSetting::schoolCode()), '/').'-/i', $value) !== 1)
             ->first();
 
         if (filled($parentName)) {

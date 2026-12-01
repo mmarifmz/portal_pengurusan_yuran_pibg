@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     @php
-        $title = 'Resit Bayaran | Portal Sumbangan PIBG SK Sri Petaling';
+        $title = 'Resit Bayaran | Portal Sumbangan PIBG '.\App\Models\SiteSetting::schoolName().'';
     @endphp
     @include('partials.head')
     <style>
@@ -56,10 +56,10 @@
     <header class="topbar">
         <div class="topbar-inner">
             <a href="{{ $portalUrl ?? route('home') }}" class="brand">
-                <img src="{{ $schoolLogoUrl ?? asset('images/sksp-logo.png') }}" alt="Logo SK Sri Petaling">
+                <img src="{{ $schoolLogoUrl ?? \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Logo {{ \App\Models\SiteSetting::schoolName() }}">
                 <div>
                     <p class="brand-title">Portal Rasmi</p>
-                    <p class="brand-sub">Sumbangan PIBG SK Sri Petaling</p>
+                    <p class="brand-sub">Sumbangan PIBG {{ \App\Models\SiteSetting::schoolName() }}</p>
                 </div>
             </a>
             <a href="{{ $backUrl ?? ($portalUrl ?? route('home')) }}" class="back-link">{{ $backLabel ?? 'Back to portal' }}</a>
@@ -72,6 +72,9 @@
                 <p class="meta">Portal Sumbangan PIBG</p>
                 <h1 class="title">Resit Bayaran</h1>
                 <p class="sub">Rujukan {{ $transaction->receipt_uuid }}</p>
+                @if (\App\Models\SiteSetting::contactEmail())
+                    <p class="sub">{{ \App\Models\SiteSetting::contactEmail() }}</p>
+                @endif
             </div>
 
             <div class="grid">

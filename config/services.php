@@ -73,16 +73,16 @@ return [
     ],
     'parent_tester_phones' => array_values(array_filter(array_map(
         static fn ($phone) => trim((string) $phone),
-        explode(',', (string) env('PARENT_TESTER_PHONES', '60136454001'))
+        explode(',', (string) env('PARENT_TESTER_PHONES', ''))
     ))),
 
     'parent_tester_amount' => (float) env('PARENT_TESTER_AMOUNT', 1),
     'parent_tac_resend_cooldown_seconds' => (int) env('PARENT_TAC_RESEND_COOLDOWN_SECONDS', 90),
     'parent_receipt_whatsapp_max_chars' => (int) env('PARENT_RECEIPT_WHATSAPP_MAX_CHARS', 1000),
 
-    'teacher_whatsapp_phone' => env('TEACHER_WHATSAPP_PHONE', '60123103205'),
+    'teacher_whatsapp_phone' => env('TEACHER_WHATSAPP_PHONE', ''),
 
-    'treasury_whatsapp_phone' => env('TREASURY_WHATSAPP_PHONE', '60136454001'),
+    'treasury_whatsapp_phone' => env('TREASURY_WHATSAPP_PHONE', ''),
 
     'system_installer_secret' => env('SYSTEM_INSTALLER_SECRET'),
 ];

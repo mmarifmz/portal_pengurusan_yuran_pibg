@@ -1,8 +1,8 @@
 # Portal Pengurusan Sumbangan PIBG
 
-Portal SK Sri Petaling untuk semakan murid dan sumbangan PIBG tahunan mengikut kod keluarga. [Portal produksi](https://sumbangan-pibg.sripetaling.edu.my/) · [Katalog ciri](https://mmarifmz.github.io/portal_pengurusan_yuran_pibg/) · [Panduan penerbitan](docs/FIRST_LIVE_PUBLISH.md).
+Portal boleh guna semula untuk semakan murid dan sumbangan PIBG tahunan mengikut kod keluarga. [Persediaan sekolah pertama](docs/FIRST_SCHOOL_SETUP.md) · [Panduan penerbitan](docs/FIRST_LIVE_PUBLISH.md).
 
-> Inventori ini menerangkan fungsi yang disahkan dalam kod. Paparan awam produksi diperiksa pada 1 Disember 2026; fungsi selepas log masuk, konfigurasi produksi dan pembayaran tidak diuji di produksi. Jangan komit fail .env, data murid/penjaga atau bukti bayaran sebenar.
+> Inventori ini menerangkan fungsi dalam kod. Konfigurasi, data dan identiti setiap sekolah mesti disediakan sebelum penggunaan. Jangan komit fail .env, data murid/penjaga atau bukti bayaran sebenar.
 
 ## Kandungan
 
@@ -18,7 +18,7 @@ Portal SK Sri Petaling untuk semakan murid dan sumbangan PIBG tahunan mengikut k
 
 ## Asas bil dan status
 
-- Pentadbir menjana satu bil bagi setiap kod keluarga aktif dalam tahun bil. Kadar awal dalam penjana bil ialah RM100. Adik-beradik yang berkongsi kod keluarga berkongsi bil, tanpa caj berulang bagi setiap murid. Kadar pada rekod bil boleh berbeza mengikut data tahun tersebut.
+- Pentadbir menjana satu bil bagi setiap kod keluarga aktif dalam tahun bil. Kadar awal penjana bil ditetapkan oleh `PIBG_ANNUAL_RATE` (nilai lalai RM100). Adik-beradik yang berkongsi kod keluarga berkongsi bil, tanpa caj berulang bagi setiap murid. Kadar pada rekod bil boleh berbeza mengikut data tahun tersebut.
 - Keluarga yang sama boleh muncul dalam setiap kelas anaknya untuk pemantauan. Kod tidak memilih anak sulung sebagai pemilik bil atau syarat padanan; semak kod keluarga dan senarai anak. Nama wakil dalam paparan kelas ialah murid pertama mengikut susunan nama dalam kelas itu.
 - Rekonsiliasi murid lama memadankan nombor murid dahulu, kemudian nama dinormalkan; jika nama bertindih, tahun kelas yang meningkat, tahun kelas sama dan kod keluarga membantu padanan. Pratonton menunjukkan rekod yang tidak sepadan. Ini bukan kaedah padanan anak sulung.
 - Pelaporan mengelaskan Belum Mula (tiada pelan/bayaran), Belum Dibayar atau dalam proses (pelan/percubaan tanpa bayaran berjaya), Bayaran Sebahagian (yuran diterima kurang daripada yuran bil) dan Selesai Dibayar (yuran cukup). Kadar penyelesaian mengira keluarga yang selesai sahaja. Status transaksi pending, failed, cancelled atau superseded bukan bukti wang diterima.
@@ -29,7 +29,7 @@ Portal SK Sri Petaling untuk semakan murid dan sumbangan PIBG tahunan mengikut k
 | Peranan | Fungsi dalam kod |
 | --- | --- |
 | Awam | Halaman utama, carian keluarga, ranking kelas ringkas, pautan TAC, resit melalui UUID, kempen QR dan halaman Jogathon yang diterbitkan. |
-| Parent | Dashboard keluarga, kalendar, sejarah/resit, checkout ToyyibPay, pelan bayaran dan ansuran layak, sumbangan tambahan, perkongsian resit berjaya kepada guru. |
+| Parent | Dashboard keluarga, kalendar, sejarah/resit, checkout Payment Gateway, pelan bayaran dan ansuran layak, sumbangan tambahan, perkongsian resit berjaya kepada guru. |
 | Teacher | Rekod keluarga, kemajuan dan PDF kelas, dashboard PIBG, ranking, kunci API sendiri, kad/kutipan fizikal Jogathon jika dibenarkan. |
 | Super teacher | Fungsi guru, pengurusan akaun guru dan perubahan nama murid yang dibenarkan. |
 | PTA | Dashboard PIBG, rekod keluarga, kemajuan dan ranking; sesetengah operasi serta muat turun guru tidak terbuka. |
@@ -39,11 +39,11 @@ Route, gate dan semakan pemilikan rekod pada pelayan menentukan kebenaran sebena
 
 ## Aliran ibu bapa dan bayaran
 
-1. Cari murid di [halaman utama](https://sumbangan-pibg.sripetaling.edu.my/) atau [carian terperinci](https://sumbangan-pibg.sripetaling.edu.my/parent/search) mengikut nama, kelas atau telefon. Hasil dikelompokkan mengikut keluarga. Semak kod keluarga dan semua anak yang berkaitan.
-2. Pilih keluarga atau buka [log masuk ibu bapa](https://sumbangan-pibg.sripetaling.edu.my/parent/login). Masukkan telefon, terima dan sahkan TAC. Nombor yang belum dipautkan diarahkan ke carian murid. Jemputan melalui pautan token juga tersedia jika dikeluarkan pentadbir.
+1. Cari murid di [halaman utama](/) atau [carian terperinci](/parent/search) mengikut nama, kelas atau telefon. Hasil dikelompokkan mengikut keluarga. Semak kod keluarga dan semua anak yang berkaitan.
+2. Pilih keluarga atau buka [log masuk ibu bapa](/parent/login). Masukkan telefon, terima dan sahkan TAC. Nombor yang belum dipautkan diarahkan ke carian murid. Jemputan melalui pautan token juga tersedia jika dikeluarkan pentadbir.
 3. Di dashboard, semak bil tahun semasa, jumlah diterima, baki, anak dan sejarah. Rekod/resit tahun lalu muncul apabila data sejarah tersedia.
 4. Pilih bayar penuh atau ansuran 2/3 kali jika kempen aktif membenarkannya bagi keluarga tersebut. Kelayakan ansuran boleh dihadkan oleh tag sosial. Tanpa kempen aktif, kod hanya menawarkan bayar penuh. Pelan boleh ditukar sebelum bayaran berjaya, bukan sesudah ansuran dibayar.
-5. Pilih jumlah penuh atau ansuran seterusnya, tambah sumbangan tambahan jika mahu, dan terus ke ToyyibPay. Aplikasi mencipta transaksi dan peruntukan berstatus pending. FPX dan DuitNow QR bergantung pada tetapan gerbang. Halaman kembali pelayar sahaja bukan bukti bayaran berjaya.
+5. Pilih jumlah penuh atau ansuran seterusnya, tambah sumbangan tambahan jika mahu, dan terus ke Payment Gateway. Aplikasi mencipta transaksi dan peruntukan berstatus pending. FPX dan DuitNow QR bergantung pada tetapan gerbang. Halaman kembali pelayar sahaja bukan bukti bayaran berjaya.
 6. Callback atau semakan gerbang memadankan rujukan dan merekod bayaran berjaya secara idempotent. Ansuran mengurangkan baki, lalu status yuran menjadi partial atau paid. Percubaan gagal/belum selesai kekal berasingan dalam sejarah.
 7. Buka ringkasan atau sejarah untuk resit web dan PDF. Pautan resit UUID boleh dikongsi; paparan awam menyamarkan maklumat peribadi. Notifikasi resit WhatsApp memerlukan nombor dan pembekal berfungsi. Parent boleh memasukkan makluman resit berjaya ke baris gilir guru kelas jika guru sasaran tersedia.
 
@@ -68,14 +68,14 @@ Route, gate dan semakan pemilikan rekod pada pelayan menentukan kebenaran sebena
 
 ## Jogathon dan kempen QR
 
-- Kod mengandungi kempen Jogathon berasingan: admin mencipta kempen/sebab, import dan terbit peserta; guru yang dibenarkan mengurus kad serta kutipan fizikal; halaman awam kempen/peserta/QR menyokong sumbangan ToyyibPay berkonfigurasi sendiri. Paparan awam bergantung pada status penerbitan. Halaman Jogathon tidak dapat disahkan pada produksi dalam semakan ini.
-- Admin boleh mencipta/mengaktifkan kempen QR berlabel sumber dan medium, memuat turun imej QR atau poster PDF, serta melihat imbasan, bayaran dan penukaran. Kempen aktif dan atribusi sebenar produksi belum diperiksa.
+- Kod mengandungi kempen Jogathon berasingan: admin mencipta kempen/sebab, import dan terbit peserta; guru yang dibenarkan mengurus kad serta kutipan fizikal; halaman awam kempen/peserta/QR menyokong sumbangan Payment Gateway berkonfigurasi sendiri. Paparan awam bergantung pada status penerbitan. Aktifkan kempen dan semak tetapan pada pemasangan sekolah masing-masing.
+- Admin boleh mencipta/mengaktifkan kempen QR berlabel sumber dan medium, memuat turun imej QR atau poster PDF, serta melihat imbasan, bayaran dan penukaran. Semak atribusi kempen pada pemasangan sekolah masing-masing.
 
 ## Integrasi dan syarat pengaktifan
 
 | Integrasi | Kegunaan dan syarat |
 | --- | --- |
-| ToyyibPay | Cipta bil, return/callback dan semakan transaksi; perlukan URL, kategori dan kunci sah. Jogathon menggunakan tetapan berasingan. |
+| Payment Gateway | Cipta bil, return/callback dan semakan transaksi; perlukan URL, kategori dan kunci sah. Jogathon menggunakan tetapan berasingan. |
 | WhatsApp | TAC, resit, susulan kelas dan makluman guru melalui WaSender; TAC juga menyokong Twilio. Perlukan pembekal, kelayakan, nombor serta worker. Status queued bukan bukti mesej diterima. |
 | API guru | GET /api/v1/payment-status/search memerlukan kunci guru; penggunaan dicatat. Endpoint notifikasi TAC/resit juga wujud dalam routes/api.php dan memerlukan konfigurasi integrasi yang selamat. |
 | PWA, PDF, QR | Konfigurasi PWA, DomPDF dan penjana QR. Pemasangan PWA bergantung pada pelayar/peranti dan aset yang dibina. |
@@ -85,15 +85,15 @@ Route, gate dan semakan pemilikan rekod pada pelayan menentukan kebenaran sebena
 Laravel 13, Livewire 4, Flux UI, Tailwind 4, Vite 8 dan Pest 4 digunakan. composer.json menyatakan PHP ^8.3, tetapi pergantungan terkunci memerlukan **PHP 8.4 atau lebih baharu**. Sediakan Composer 2, Node.js yang serasi dengan Vite 8, sambungan PHP diperlukan, dan SQLite tempatan atau MySQL untuk operasi setara produksi.
 
 ```bash
-git clone https://github.com/mmarifmz/portal_pengurusan_yuran_pibg.git
-cd portal_pengurusan_yuran_pibg
+git clone <repository-url> pibg-portal
+cd pibg-portal
 composer setup
 composer dev
 ```
 
 composer setup memasang pergantungan, menyalin .env.example jika perlu, menjana APP_KEY, menjalankan migrasi, npm install dan binaan. **Ia tidak mencipta fail SQLite**: buat database/database.sqlite dan tetapkan DB_CONNECTION=sqlite serta DB_DATABASE sebelum migrasi jika menggunakan SQLite. Semak .env sebelum arahan yang mengubah pangkalan data. composer dev menjalankan server, queue listener, pembaca log dan Vite.
 
-Konfigurasikan APP_URL, pangkalan data, session/cache/queue, ToyyibPay, gerbang, WhatsApp, identiti sekolah dan PWA melalui persekitaran hos. Jangan simpan kunci atau data peribadi dalam repositori. Penghantaran berbaris memerlukan queue worker. Semak pilihan arahan dengan php artisan list dan php artisan help.
+Konfigurasikan APP_URL, pangkalan data, session/cache/queue, Payment Gateway, WhatsApp, identiti sekolah dan PWA melalui persekitaran hos. Adapter Payment Gateway semasa menggunakan pemboleh ubah `TOYYIBPAY_*`; Jogathon menggunakan `JOGATHON_TOYYIBPAY_*` secara berasingan. Jangan simpan kunci atau data peribadi dalam repositori. Penghantaran berbaris memerlukan queue worker. Semak pilihan arahan dengan php artisan list dan php artisan help.
 
 ```bash
 composer lint:check
@@ -106,5 +106,3 @@ composer test menjalankan semakan gaya dan ujian selepas config:clear; binaan fr
 ## Bukti dan had pengesahan
 
 - Disemak: routes/web.php, routes/api.php, model/migrasi keluarga, pelan, transaksi dan peruntukan; servis bayaran/pelaporan; controller TAC, checkout, resit dan rekonsiliasi; gate peranan, .env.example serta ujian ciri. Ini mengesahkan fungsi source, bukan versi kod yang dipasang di produksi.
-- Diperhatikan secara baca sahaja pada 1 Disember 2026: [halaman utama](https://sumbangan-pibg.sripetaling.edu.my/) menyatakan kadar RM100 setahun setiap kod keluarga, carian, TAC dan ranking; [carian](https://sumbangan-pibg.sripetaling.edu.my/parent/search) serta [log masuk](https://sumbangan-pibg.sripetaling.edu.my/parent/login) dipaparkan. Respons HTTPS ialah 200 dengan Nginx; tiada hash commit atau versi aplikasi terdedah pada respons itu.
-- Tidak disahkan di produksi: dashboard selepas login, kadar/kempen aktif dalam pangkalan data, FPX/QR, penyelesaian sebenar, callback, resit, WhatsApp, API guru, peranan admin dan kempen Jogathon. Tiada carian yang memaparkan data keluarga, TAC, pembayaran atau penulisan rekod dibuat.

@@ -162,7 +162,7 @@
 
                                 <p class="text-sm leading-relaxed text-zinc-700">{{ $paymentGatewayNotice }}</p>
                                 <p class="mt-2 text-sm leading-relaxed text-emerald-800">
-                                    Anda masih boleh memilih atau menukar kaedah pembayaran di halaman ToyyibPay sebelum bayaran disahkan.
+                                    Anda masih boleh memilih atau menukar kaedah pembayaran di halaman Payment Gateway sebelum bayaran disahkan.
                                 </p>
                             </div>
                         @endif
@@ -271,7 +271,7 @@
                     <div class="mt-5 space-y-4">
                         <div>
                             <h4 class="text-lg font-bold text-zinc-900">Maklumat Pembayar</h4>
-                            <p class="mt-1 text-sm text-zinc-600">Isi maklumat di bawah, kemudian pilih ansuran untuk diteruskan ke halaman ToyyibPay.</p>
+                            <p class="mt-1 text-sm text-zinc-600">Isi maklumat di bawah, kemudian pilih ansuran untuk diteruskan ke halaman Payment Gateway.</p>
                         </div>
 
                         <form method="POST" class="space-y-4">

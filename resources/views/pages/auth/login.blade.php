@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     @php
-        $title = 'Log Masuk Guru / Admin | Portal Sumbangan PIBG SK Sri Petaling';
+        $title = 'Log Masuk Guru / Admin | Portal Sumbangan PIBG '.\App\Models\SiteSetting::schoolName().'';
     @endphp
     @include('partials.head')
 
@@ -39,10 +39,10 @@
     <header class="border-b border-zinc-200/80 bg-white/85 backdrop-blur-sm">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Logo SK Sri Petaling" class="h-12 w-12 rounded-full border border-zinc-200 bg-white p-1 shadow-sm sm:h-14 sm:w-14" />
+                <img src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}" alt="Logo {{ \App\Models\SiteSetting::schoolName() }}" class="h-12 w-12 rounded-full border border-zinc-200 bg-white p-1 shadow-sm sm:h-14 sm:w-14" />
                 <div>
                     <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 sm:text-xs">Portal Rasmi</p>
-                    <p class="text-sm font-bold text-[color:var(--brand-forest)] sm:text-base">Sumbangan PIBG SK Sri Petaling</p>
+                    <p class="text-sm font-bold text-[color:var(--brand-forest)] sm:text-base">Sumbangan PIBG {{ \App\Models\SiteSetting::schoolName() }}</p>
                 </div>
             </a>
 
@@ -77,7 +77,7 @@
 
                         <div>
                             <label for="email" class="mb-2 block text-sm font-semibold text-zinc-800">{{ __('Email address') }}</label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="cikgu.azam@sripetaling.edu.my" class="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-[color:var(--brand-green)] focus:ring-4 focus:ring-emerald-100" />
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="cikgu.azam@school.example" class="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-[color:var(--brand-green)] focus:ring-4 focus:ring-emerald-100" />
                             @error('email')
                                 <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
                             @enderror

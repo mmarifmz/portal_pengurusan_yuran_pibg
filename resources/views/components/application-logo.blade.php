@@ -1,5 +1,5 @@
 <img
     src="{{ \App\Models\SiteSetting::schoolLogoUrl() }}"
-    alt="SK Sri Petaling logo"
+    alt="{{ \App\Models\SiteSetting::schoolName() }} logo"
     {{ $attributes->merge(['class' => 'h-9 w-auto']) }}
 />
