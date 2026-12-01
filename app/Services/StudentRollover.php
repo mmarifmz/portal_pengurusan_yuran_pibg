@@ -72,8 +72,9 @@ class StudentRollover
         return hash_final($hash);
     }
 
-    public function plan(array $roster, array $parseErrors, int $year = 2027): array
+    public function plan(array $roster, array $parseErrors, ?int $year = null): array
     {
+        $year ??= SiteSetting::billingYear();
         $errors = $parseErrors;
         $diff = [];
         $students = Student::query()->get();
@@ -82,8 +83,11 @@ class StudentRollover
         $represented = [];
         $rate = SiteSetting::annualRate();
 
-        if ($year !== 2027 || SiteSetting::billingYear() !== $year || $rate <= 0) {
-            $errors[] = 'Configure billing year 2027 and a positive annual rate before apply.';
+        if ($year < 2027 || $year > 2100 || SiteSetting::billingYear() !== $year || $rate <= 0) {
+            $errors[] = "Configure billing year {$year} and a positive annual rate before apply.";
+        }
+        if (! $students->contains(fn (Student $student) => $student->isActiveStatus() && (int) $student->billing_year === $year - 1)) {
+            $errors[] = 'No active source-year pupils were found for '.($year - 1).'.';
         }
 
         foreach ($roster as $row) {
@@ -170,10 +174,10 @@ class StudentRollover
             }
             $grade = $this->grade((string) $student->class_name);
             if ($grade !== 6) {
-                $errors[] = "Missing 2027 disposition for {$student->student_no}; add an active, transferred or stopped roster row.";
+                $errors[] = "Missing {$year} disposition for {$student->student_no}; add an active, transferred or stopped roster row.";
                 $before = $this->state($student);
                 $diff[] = ['student_id' => $student->id, 'before' => $before, 'after' => $before,
-                    'reason' => 'Unresolved: absent from 2027 roster', 'parent_links' => ParentStudentLink::query()->where('student_id', $student->id)->count(), 'kind' => 'missing'];
+                    'reason' => "Unresolved: absent from {$year} roster", 'parent_links' => ParentStudentLink::query()->where('student_id', $student->id)->count(), 'kind' => 'missing'];
 
                 continue;
             }
@@ -253,7 +257,7 @@ class StudentRollover
                 $updated++;
                 if ($oldClass !== $after['class_name']) {
                     StudentClassChange::query()->create(['student_id' => $student->id, 'old_class_name' => $oldClass ?: null,
-                        'new_class_name' => $after['class_name'], 'reason' => '2027 rollover: '.$change['reason'], 'changed_by_user_id' => $adminId]);
+                        'new_class_name' => $after['class_name'], 'reason' => $plan['billing']['year'].' rollover: '.$change['reason'], 'changed_by_user_id' => $adminId]);
                 }
                 if ($oldStatus !== $after['status']) {
                     DB::table('student_status_audits')->insert(['student_id' => $student->id, 'old_status' => $oldStatus, 'new_status' => $after['status'],

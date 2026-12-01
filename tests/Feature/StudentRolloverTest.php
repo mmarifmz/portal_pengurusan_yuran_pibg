@@ -131,13 +131,16 @@ it('is idempotent when a verified plan is applied twice', function () {
 
 it('preserves an existing transfer record when transfer status is unchanged', function () {
     $admin = User::factory()->create(['role' => 'system_admin']);
+    rolloverStudent('S1', 'FIRST PUPIL', '1 AKASIA', 'SCH-0001');
     $student = rolloverStudent('S3', 'THIRD PUPIL', '3 AKASIA', 'SCH-0003');
     $student->update(['status' => Student::STATUS_TRANSFERRED, 'transferred_at' => now()->subDay(),
         'transferred_by' => $admin->id, 'transfer_note' => 'Earlier school transfer']);
     $original = $student->fresh()->transferred_at->toDateTimeString();
     $service = app(StudentRollover::class);
     $plan = $service->plan([['student_no' => 'S3', 'full_name' => 'THIRD PUPIL', 'family_code' => 'SCH-0003',
-        'class_name' => '', 'outcome' => 'transferred', 'override_reason' => 'Confirmed existing transfer']], []);
+        'class_name' => '', 'outcome' => 'transferred', 'override_reason' => 'Confirmed existing transfer'],
+        ['student_no' => 'S1', 'full_name' => 'FIRST PUPIL', 'family_code' => 'SCH-0001',
+            'class_name' => '', 'outcome' => 'active', 'override_reason' => '']], []);
     expect($plan['errors'])->toBeEmpty();
     $service->apply($plan, $admin->id);
     expect($student->fresh()->transferred_at->toDateTimeString())->toBe($original);
@@ -154,4 +157,23 @@ it('rejects a student changed after planning even when the global hash was check
     $student->update(['status' => Student::STATUS_TRANSFERRED]);
     expect(fn () => $service->apply($plan, $admin->id))->toThrow(RuntimeException::class, 'Student changed after preview');
     expect($student->fresh()->status)->toBe(Student::STATUS_TRANSFERRED);
+});
+
+it('uses the configured future target year and its preceding source year', function () {
+    config()->set('pibg.billing_year', 2028);
+    $admin = User::factory()->create(['role' => 'system_admin']);
+    $student = rolloverStudent('S1', 'FIRST PUPIL', '1 AKASIA', 'SCH-0001');
+    $student->update(['billing_year' => 2027]);
+    $csv = ['S1,FIRST PUPIL,SCH-0001,,active,'];
+    $preview = $this->actingAs($admin)->post(route('teacher.reconcile.preview'), [
+        'current_year' => 2028, 'current_year_csv' => rolloverCsv($csv),
+    ]);
+    $preview->assertOk()->assertSee('source year 2027')->assertSee('target year 2028')->assertSee('Apply 2028 rollover');
+    preg_match('/name="preview_token" value="([^"]+)"/', $preview->getContent(), $match);
+    $this->actingAs($admin)->post(route('teacher.reconcile.apply'), [
+        'preview_token' => $match[1], 'current_year_csv' => rolloverCsv($csv),
+        'confirm' => '1', 'backup_reference' => 'verified-backup-1',
+    ])->assertRedirect();
+    expect($student->fresh()->billing_year)->toBe(2028);
+    $this->assertDatabaseHas('student_class_changes', ['student_id' => $student->id, 'reason' => '2028 rollover: ']);
 });

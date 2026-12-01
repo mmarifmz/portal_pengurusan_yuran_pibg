@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SiteSetting;
 use App\Services\StudentRollover;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ class TeacherReconciliationController extends Controller
         return view('teacher.reconcile', [
             'preview' => null,
             'previewToken' => null,
+            'historyPreview' => null,
+            'historyToken' => null,
         ]);
     }
 
@@ -26,12 +29,13 @@ class TeacherReconciliationController extends Controller
     {
         $validated = $request->validate([
             'current_year_csv' => ['required', 'file', 'mimes:csv,txt'],
-            'current_year' => ['required', 'integer', 'in:2027'],
+            'current_year' => ['required', 'integer', 'min:2027', 'max:2100'],
         ]);
+        $year = (int) $validated['current_year'];
         $path = $request->file('current_year_csv')->getRealPath();
         [$rows, $parseErrors] = $rollover->readRoster($path);
-        $preview = $rollover->plan($rows, $parseErrors);
-        $payload = ['admin' => $request->user()->id, 'year' => 2027, 'expires' => now()->addMinutes(10)->timestamp,
+        $preview = $rollover->plan($rows, $parseErrors, $year);
+        $payload = ['admin' => $request->user()->id, 'year' => $year, 'expires' => now()->addMinutes(10)->timestamp,
             'roster_hash' => hash_file('sha256', $path), 'database_hash' => $rollover->fingerprint()];
         $encoded = base64_encode(json_encode($payload));
         $previewToken = $encoded.'.'.hash_hmac('sha256', $encoded, (string) config('app.key'));
@@ -39,6 +43,8 @@ class TeacherReconciliationController extends Controller
         return view('teacher.reconcile', [
             'preview' => $preview,
             'previewToken' => $previewToken,
+            'historyPreview' => null,
+            'historyToken' => null,
         ]);
     }
 
@@ -54,13 +60,13 @@ class TeacherReconciliationController extends Controller
         $validSignature = count($parts) === 2 && hash_equals(hash_hmac('sha256', $parts[0], (string) config('app.key')), $parts[1]);
         $payload = $validSignature ? json_decode(base64_decode($parts[0], true) ?: '', true) : null;
         $path = $request->file('current_year_csv')->getRealPath();
-        if (! is_array($payload) || ($payload['admin'] ?? null) !== $request->user()->id || ($payload['year'] ?? null) !== 2027
+        if (! is_array($payload) || ($payload['admin'] ?? null) !== $request->user()->id || ($payload['year'] ?? null) !== SiteSetting::billingYear()
             || ($payload['expires'] ?? 0) < now()->timestamp || ! hash_equals((string) ($payload['roster_hash'] ?? ''), hash_file('sha256', $path))
             || ! hash_equals((string) ($payload['database_hash'] ?? ''), $rollover->fingerprint())) {
             return to_route('teacher.reconcile.index')->withErrors(['preview_token' => 'Preview expired or data changed. Preview the roster again.']);
         }
         [$rows, $parseErrors] = $rollover->readRoster($path);
-        $plan = $rollover->plan($rows, $parseErrors);
+        $plan = $rollover->plan($rows, $parseErrors, (int) $payload['year']);
         if ($plan['errors']) {
             return to_route('teacher.reconcile.index')->withErrors(['preview_token' => 'Rollover conflicts remain. Preview again.']);
         }
@@ -72,13 +78,13 @@ class TeacherReconciliationController extends Controller
 
         logger()->info('student_rollover.applied', [
             'admin_id' => $request->user()->id,
-            'year' => 2027,
+            'year' => $payload['year'],
             'created' => $result['created'],
             'updated' => $result['updated'],
             'backup_reference' => $validated['backup_reference'],
         ]);
 
-        return to_route('teacher.reconcile.index')->with('status', "2027 rollover applied: {$result['created']} created, {$result['updated']} updated. No bills or payment history were changed. Backup reference: {$validated['backup_reference']}.");
+        return to_route('teacher.reconcile.index')->with('status', "{$payload['year']} rollover applied: {$result['created']} created, {$result['updated']} updated. No bills or payment history were changed. Backup reference: {$validated['backup_reference']}.");
     }
 
     public function backupIndex(): View
