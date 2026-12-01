@@ -227,6 +227,13 @@ class StudentRollover
 
                     continue;
                 }
+                $currentState = $this->state($student);
+                if ($currentState !== $change['before']) {
+                    if ($this->sameOutcome($currentState, $after)) {
+                        continue;
+                    }
+                    throw new \RuntimeException('Student changed after preview. Preview again.');
+                }
                 $oldClass = (string) $student->class_name;
                 $oldStatus = (string) ($student->status ?: Student::STATUS_ACTIVE);
                 $student->fill($after);
@@ -234,7 +241,7 @@ class StudentRollover
                     $student->transferred_at = now();
                     $student->transferred_by = $adminId;
                     $student->transfer_note = $change['reason'];
-                } elseif ($oldStatus === Student::STATUS_TRANSFERRED) {
+                } elseif ($oldStatus === Student::STATUS_TRANSFERRED && $after['status'] !== Student::STATUS_TRANSFERRED) {
                     $student->transferred_at = null;
                     $student->transferred_by = null;
                     $student->transfer_note = null;
@@ -261,7 +268,21 @@ class StudentRollover
     private function state(Student $student): array
     {
         return array_merge($student->only(['student_no', 'full_name', 'family_code', 'class_name', 'status', 'billing_year', 'annual_fee']),
-            ['darjah' => $this->grade((string) $student->class_name)]);
+            ['darjah' => $this->grade((string) $student->class_name),
+                'updated_at' => $student->updated_at?->format('Y-m-d H:i:s.u'),
+                'transferred_at' => $student->transferred_at?->format('Y-m-d H:i:s.u'),
+                'transferred_by' => $student->transferred_by, 'transfer_note' => $student->transfer_note]);
+    }
+
+    private function sameOutcome(array $current, array $after): bool
+    {
+        foreach (['student_no', 'full_name', 'family_code', 'class_name', 'status', 'billing_year'] as $field) {
+            if ((string) ($current[$field] ?? '') !== (string) ($after[$field] ?? '')) {
+                return false;
+            }
+        }
+
+        return (float) ($current['annual_fee'] ?? 0) === (float) ($after['annual_fee'] ?? 0);
     }
 
     private function grade(string $class): int

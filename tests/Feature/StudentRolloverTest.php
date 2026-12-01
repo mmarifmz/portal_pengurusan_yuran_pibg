@@ -128,3 +128,30 @@ it('is idempotent when a verified plan is applied twice', function () {
     $this->assertDatabaseCount('student_class_changes', 1);
     expect($student->fresh()->class_name)->toBe('2 AKASIA');
 });
+
+it('preserves an existing transfer record when transfer status is unchanged', function () {
+    $admin = User::factory()->create(['role' => 'system_admin']);
+    $student = rolloverStudent('S3', 'THIRD PUPIL', '3 AKASIA', 'SCH-0003');
+    $student->update(['status' => Student::STATUS_TRANSFERRED, 'transferred_at' => now()->subDay(),
+        'transferred_by' => $admin->id, 'transfer_note' => 'Earlier school transfer']);
+    $original = $student->fresh()->transferred_at->toDateTimeString();
+    $service = app(StudentRollover::class);
+    $plan = $service->plan([['student_no' => 'S3', 'full_name' => 'THIRD PUPIL', 'family_code' => 'SCH-0003',
+        'class_name' => '', 'outcome' => 'transferred', 'override_reason' => 'Confirmed existing transfer']], []);
+    expect($plan['errors'])->toBeEmpty();
+    $service->apply($plan, $admin->id);
+    expect($student->fresh()->transferred_at->toDateTimeString())->toBe($original);
+    expect($student->fresh()->transfer_note)->toBe('Earlier school transfer');
+    $this->assertDatabaseCount('student_status_audits', 0);
+});
+
+it('rejects a student changed after planning even when the global hash was checked earlier', function () {
+    $admin = User::factory()->create(['role' => 'system_admin']);
+    $student = rolloverStudent('S1', 'FIRST PUPIL', '1 AKASIA', 'SCH-0001');
+    $service = app(StudentRollover::class);
+    $plan = $service->plan([['student_no' => 'S1', 'full_name' => 'FIRST PUPIL', 'family_code' => 'SCH-0001',
+        'class_name' => '2 AKASIA', 'outcome' => 'active', 'override_reason' => '']], []);
+    $student->update(['status' => Student::STATUS_TRANSFERRED]);
+    expect(fn () => $service->apply($plan, $admin->id))->toThrow(RuntimeException::class, 'Student changed after preview');
+    expect($student->fresh()->status)->toBe(Student::STATUS_TRANSFERRED);
+});
