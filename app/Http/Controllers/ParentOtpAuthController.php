@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\FamilyBilling;
-use App\Models\ParentLoginAudit;
+use App\Models\FamilyBillingPhone;
 use App\Models\ParentLoginOtp;
 use App\Models\Student;
 use App\Models\User;
-use App\Services\ParentAccountService;
 use App\Services\ParentAccessLogService;
+use App\Services\ParentAccountService;
 use App\Services\WhatsAppTacSender;
 use App\Support\ParentPhone;
 use Illuminate\Http\RedirectResponse;
@@ -25,8 +25,7 @@ class ParentOtpAuthController extends Controller
         private readonly WhatsAppTacSender $whatsAppTacSender,
         private readonly ParentAccountService $parentAccountService,
         private readonly ParentAccessLogService $parentAccessLogService
-    ) {
-    }
+    ) {}
 
     public function showRequestForm(Request $request): View
     {
@@ -77,28 +76,19 @@ class ParentOtpAuthController extends Controller
         }
 
         if ($selectedBilling && ! $isPaymentTester && ! $this->phoneCanAccessFamilyBilling($phone, $selectedBilling)) {
-            if (! $selectedBilling->registerPhone($phone)) {
+            if ($selectedBilling->phones()->count() >= FamilyBillingPhone::MAX_PHONES_PER_FAMILY) {
                 return back()->withErrors([
                     'phone' => $this->familyBillingPhoneLimitMessage(),
                 ])->withInput();
             }
         }
 
-        if ($selectedBilling && ! $isPaymentTester) {
-            $this->registerFamilyPhoneIfPossible($phone, $selectedBilling);
-        }
-
         if (! $selectedBilling && ! $isPaymentTester) {
             $selectedBilling = $this->resolveFamilyBillingForPhone($phone);
-
-            if ($selectedBilling) {
-                $this->registerFamilyPhoneIfPossible($phone, $selectedBilling);
-            }
         }
 
-
         if (! $parent && $selectedBilling) {
-            $parent = $this->registerParentForFamily($phone, $selectedBilling);
+            $parent = $this->parentAccountService->resolveOrCreateForFamily($phone, $selectedBilling, linkFamily: false);
         }
 
         if (! $parent) {
@@ -134,17 +124,6 @@ class ParentOtpAuthController extends Controller
             ]);
         } else {
             $request->session()->forget('parent_login_intended_checkout');
-        }
-
-        // One-time TAC activation: once this number has logged in successfully before,
-        // skip TAC and let parent enter straight to dashboard/checkout.
-        if ($this->hasCompletedTacActivation($parent, $phone)) {
-            return $this->finalizeParentLogin(
-                $request,
-                $parent,
-                $phone,
-                'Log masuk berjaya. TAC tidak diperlukan kerana nombor ini sudah disahkan.'
-            );
         }
 
         $cooldownSeconds = max(0, (int) config('services.parent_tac_resend_cooldown_seconds', 90));
@@ -340,6 +319,19 @@ class ParentOtpAuthController extends Controller
             ]);
         }
 
+        $intendedCheckoutId = (int) $request->session()->get('parent_login_intended_checkout', 0);
+        if ($intendedCheckoutId > 0) {
+            $billing = FamilyBilling::query()->find($intendedCheckoutId);
+
+            if ($billing && ! $user->isParentTester()) {
+                if (! $billing->registerPhone($phone)) {
+                    return back()->withErrors(['pin' => $this->familyBillingPhoneLimitMessage()]);
+                }
+
+                $user = $this->registerParentForFamily($phone, $billing);
+            }
+        }
+
         return $this->finalizeParentLogin(
             $request,
             $user,
@@ -427,15 +419,6 @@ class ParentOtpAuthController extends Controller
     private function registerParentForFamily(string $phone, FamilyBilling $familyBilling): User
     {
         return $this->parentAccountService->resolveOrCreateForFamily($phone, $familyBilling);
-    }
-
-    private function registerFamilyPhoneIfPossible(string $phone, FamilyBilling $familyBilling): void
-    {
-        if ($familyBilling->hasRegisteredPhone($phone)) {
-            return;
-        }
-
-        $familyBilling->registerPhone($phone);
     }
 
     private function familyBillingPhoneLimitMessage(): string
@@ -571,31 +554,6 @@ class ParentOtpAuthController extends Controller
         return $user->hasRole('parent')
             && $user->is_active !== null
             && (bool) $user->is_active === false;
-    }
-
-    private function hasCompletedTacActivation(User $user, string $phone): bool
-    {
-        $normalizedPhone = ParentPhone::normalizeForMatch($phone);
-
-        if ($normalizedPhone === '' || ! ParentLoginAudit::tableIsAvailable()) {
-            return false;
-        }
-
-        $query = ParentLoginAudit::query()
-            ->where('normalized_phone', $normalizedPhone);
-
-        if (ParentLoginAudit::hasAuditColumn('action_type')) {
-            $query->where(function ($builder): void {
-                $builder->whereNull('action_type')
-                    ->orWhere('action_type', 'login');
-            });
-        }
-
-        if ($user->parent_access_reset_at !== null) {
-            $query->where(ParentLoginAudit::occurrenceColumn(), '>', $user->parent_access_reset_at);
-        }
-
-        return $query->exists();
     }
 
     private function finalizeParentLogin(

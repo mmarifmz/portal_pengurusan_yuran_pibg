@@ -17,10 +17,9 @@ class ParentAccountService
 {
     public function __construct(
         private readonly TeacherRoleAssignmentService $teacherRoleAssignmentService
-    ) {
-    }
+    ) {}
 
-    public function resolveOrCreateForFamily(string $phone, FamilyBilling $familyBilling, ?User $actor = null): User
+    public function resolveOrCreateForFamily(string $phone, FamilyBilling $familyBilling, ?User $actor = null, bool $linkFamily = true): User
     {
         $familyStudents = Student::query()
             ->where('family_code', $familyBilling->family_code)
@@ -47,7 +46,7 @@ class ParentAccountService
         /** @var User|null $parent */
         $parent = $match['user'];
 
-        DB::transaction(function () use (&$parent, $familyBilling, $familyStudents, $parentName, $parentEmail, $sanitizedPhone, $actor): void {
+        DB::transaction(function () use (&$parent, $familyBilling, $familyStudents, $parentName, $parentEmail, $sanitizedPhone, $actor, $linkFamily): void {
             if (! $parent) {
                 $parent = User::query()->create([
                     'name' => $parentName,
@@ -91,6 +90,10 @@ class ParentAccountService
             }
 
             $parent->assignRole('parent');
+
+            if (! $linkFamily) {
+                return;
+            }
 
             if (! $familyBilling->hasRegisteredPhone($sanitizedPhone)) {
                 $familyBilling->registerPhone($sanitizedPhone);
