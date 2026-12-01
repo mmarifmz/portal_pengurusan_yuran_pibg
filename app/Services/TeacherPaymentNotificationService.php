@@ -166,7 +166,7 @@ class TeacherPaymentNotificationService
     private function resolveTargets(FamilyPaymentTransaction $transaction): array
     {
         $billing = $transaction->familyBilling;
-        $billingYear = (int) ($billing?->billing_year ?? now()->year);
+        $billingYear = (int) ($billing?->billing_year ?? \App\Models\SiteSetting::billingYear());
 
         $students = Student::query()
             ->active()

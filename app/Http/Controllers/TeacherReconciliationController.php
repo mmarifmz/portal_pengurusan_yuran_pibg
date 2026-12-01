@@ -81,7 +81,7 @@ class TeacherReconciliationController extends Controller
 
         $currentRows = collect((array) ($payload['current_rows'] ?? []));
         $leaverRows = collect((array) (data_get($payload, 'preview.leaver_rows') ?? []));
-        $currentYear = (int) ($payload['current_year'] ?? now()->year);
+        $currentYear = (int) ($payload['current_year'] ?? \App\Models\SiteSetting::billingYear());
 
         $created = 0;
         $updated = 0;

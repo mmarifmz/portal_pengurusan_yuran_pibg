@@ -252,7 +252,7 @@ class ParentPaymentController extends Controller
 
     private function familyHasCompletedCurrentYearPayment(FamilyBilling $familyBilling): bool
     {
-        $currentYear = (int) now()->year;
+        $currentYear = (int) \App\Models\SiteSetting::billingYear();
         $billingYear = (int) $familyBilling->billing_year;
         $billingOutstanding = (float) $familyBilling->outstanding_amount;
         $billingStatus = (string) $familyBilling->status;
@@ -641,7 +641,7 @@ class ParentPaymentController extends Controller
             ->latest('id')
             ->first();
 
-        $lastYear = (int) now()->year - 1;
+        $lastYear = (int) \App\Models\SiteSetting::billingYear() - 1;
         $legacyPayments = LegacyStudentPayment::query()
             ->where('source_year', $lastYear)
             ->where('payment_status', 'paid')

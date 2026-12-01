@@ -46,9 +46,9 @@ class DashboardController extends Controller
         }
 
         $role = $user?->isParent() ? 'parent' : 'staff';
-        $billingYear = now()->year;
+        $billingYear = \App\Models\SiteSetting::billingYear();
 
-        $currentYear = (int) now()->year;
+        $currentYear = \App\Models\SiteSetting::billingYear();
 
         $yearOptions = collect()
             ->merge(FamilyBilling::query()->distinct()->pluck('billing_year'))

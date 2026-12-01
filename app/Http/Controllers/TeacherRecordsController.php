@@ -36,7 +36,7 @@ class TeacherRecordsController extends Controller
 
     public function index(Request $request): View
     {
-        $billingYear = now()->year;
+        $billingYear = \App\Models\SiteSetting::billingYear();
         $recordFilter = (string) $request->string('record_filter')->toString();
         $selectedClass = trim((string) $request->string('class_name')->toString());
         $selectedSocialTag = trim((string) $request->string('social_tag')->toString());

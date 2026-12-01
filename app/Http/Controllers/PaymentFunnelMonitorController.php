@@ -30,7 +30,7 @@ class PaymentFunnelMonitorController extends Controller
 
     public function index(Request $request): View
     {
-        $currentYear = (int) now()->year;
+        $currentYear = (int) \App\Models\SiteSetting::billingYear();
         $billingYear = (int) $request->integer('billing_year', $currentYear);
         if ($billingYear < 2000 || $billingYear > 2100) {
             $billingYear = $currentYear;
@@ -249,7 +249,7 @@ class PaymentFunnelMonitorController extends Controller
 
         $redirectQuery = [
             'q' => (string) ($validated['q'] ?? ''),
-            'billing_year' => (int) ($validated['billing_year'] ?? now()->year),
+            'billing_year' => (int) ($validated['billing_year'] ?? \App\Models\SiteSetting::billingYear()),
             'gateway_status' => (string) ($validated['gateway_status'] ?? 'all'),
             'sort_by' => (string) ($validated['sort_by'] ?? 'timestamp'),
             'sort_dir' => (string) ($validated['sort_dir'] ?? 'desc'),
@@ -323,7 +323,7 @@ class PaymentFunnelMonitorController extends Controller
 
         $redirectQuery = [
             'q' => (string) ($validated['q'] ?? ''),
-            'billing_year' => (int) ($validated['billing_year'] ?? now()->year),
+            'billing_year' => (int) ($validated['billing_year'] ?? \App\Models\SiteSetting::billingYear()),
             'gateway_status' => (string) ($validated['gateway_status'] ?? 'all'),
             'sort_by' => (string) ($validated['sort_by'] ?? 'timestamp'),
             'sort_dir' => (string) ($validated['sort_dir'] ?? 'desc'),

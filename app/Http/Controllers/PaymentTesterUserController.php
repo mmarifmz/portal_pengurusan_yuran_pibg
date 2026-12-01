@@ -81,7 +81,7 @@ class PaymentTesterUserController extends Controller
             ->get();
 
         $blastTestClassOptions = Student::query()
-            ->where('billing_year', now()->year)
+            ->where('billing_year', \App\Models\SiteSetting::billingYear())
             ->whereNotNull('class_name')
             ->where('class_name', '!=', '')
             ->distinct()

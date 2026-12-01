@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\SiteSetting;
+use App\Models\FamilyBilling;
 use App\Models\Student;
 use App\Models\User;
 use Shetabit\Visitor\Middlewares\LogVisits;
@@ -39,4 +40,12 @@ it('uses the configured school code, billing year and rate when importing studen
         ->and($student->student_no)->toStartWith('ABC')
         ->and($student->billing_year)->toBe(2030)
         ->and((float) $student->annual_fee)->toBe(75.0);
+
+    $this->actingAs($admin)->get(route('teacher.records'))->assertOk()->assertSee($student->family_code);
+    $this->actingAs($admin)->post(route('billing.setup.current-year'))->assertRedirect();
+    expect(FamilyBilling::query()->where('family_code', $student->family_code)->where('billing_year', 2030)->value('fee_amount'))->toEqual(75);
+
+    $student->update(['parent_phone' => '01110000001']);
+    $parent = User::factory()->create(['role' => 'parent', 'phone' => '01110000001']);
+    $this->actingAs($parent)->get(route('parent.dashboard'))->assertOk()->assertSee($student->family_code);
 });

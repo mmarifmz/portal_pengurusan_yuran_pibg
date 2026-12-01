@@ -31,7 +31,7 @@ class PaymentStatusSearchController extends Controller
 
         $validated = $validator->validated();
         $query = trim((string) $validated['q']);
-        $billingYear = (int) ($validated['year'] ?? now()->year);
+        $billingYear = (int) ($validated['year'] ?? \App\Models\SiteSetting::billingYear());
         $className = trim((string) ($validated['class'] ?? '')) ?: null;
 
         $rows = $searchService->search($query, $billingYear, $className);

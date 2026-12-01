@@ -12,7 +12,7 @@ class TeacherContributionLeaderboardController extends Controller
 {
     public function index(): View
     {
-        $billingYear = (int) now()->year;
+        $billingYear = (int) \App\Models\SiteSetting::billingYear();
 
         $students = Student::query()
             ->active()

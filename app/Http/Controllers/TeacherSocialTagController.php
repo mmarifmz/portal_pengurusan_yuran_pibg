@@ -37,7 +37,7 @@ class TeacherSocialTagController extends Controller
             app('debugbar')->disable();
         }
 
-        $currentYear = (int) now()->year;
+        $currentYear = (int) \App\Models\SiteSetting::billingYear();
 
         $yearOptions = $measure(fn () => Student::query()
             ->whereNotNull('billing_year')

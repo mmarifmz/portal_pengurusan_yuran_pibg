@@ -10,7 +10,7 @@ class PtaDashboardController extends Controller
 {
     public function index(): View
     {
-        $billingYear = now()->year;
+        $billingYear = \App\Models\SiteSetting::billingYear();
 
         $billings = FamilyBilling::query()
             ->where('billing_year', $billingYear)
